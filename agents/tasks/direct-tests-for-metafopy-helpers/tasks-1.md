@@ -5,6 +5,7 @@
 **Version:** 1
 
 The spec's decisions were answered on 2026-11-21 (`agents/reviews/direct-tests-for-metafopy-helpers-spec.md`):
+
 - D1: internal helpers leave their module's `__all__`;
 - D2: no hypothesis tests here.
 
@@ -62,7 +63,7 @@ fixed (`claude/rules/metafopy.md`).
 **Notes:**
 
 - No name stays public: none is in `metafopy.__all__` or a subpackage `__all__` (checked 2026-11-21)
-- Needs `uv sync --extra interactive` for mypy and the docs-example tests
+- Needs `uv sync --group interactive` for mypy and the docs-example tests
 - No behaviour change: `__all__` lists only. No module does `import *` (checked 2026-11-21)
 
 ---
@@ -277,6 +278,7 @@ regression in it is caught where it is.
 - Depends on Task 3
 
 ---
+
 - `fitted_levels` is not in the open list, so it gets no new test; `block_diagonal`, `distance_from_matrix`, `formula_text` (through `formulas`) and `fixed_btt` are reached by tests in `test_rma_mv.py` and `test_permutest_vif_plots.py`
 
 ---
@@ -322,4 +324,4 @@ to `DONE.md`.
 - Depends on Tasks 4-7
 - The full run can outlast a ten-minute command limit; run it in the background with the longest limit the session allows, and wait for its
   exit status before going on
-- The venv needs the `interactive` extra for the docs examples (`uv sync --frozen --extra interactive`; installed 2026-11-21)
+- The venv needs the `interactive` extra for the docs examples (`uv sync --frozen --group interactive`; installed 2026-11-21)

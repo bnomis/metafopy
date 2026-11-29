@@ -41,7 +41,7 @@ The user manual is in `docs/` (for example the installation page, tutorial, user
 Build and browse it with:
 
 ```bash
-uv sync --group docs --extra interactive
+uv sync --group docs --group interactive
 source bin/activate.sh
 mkdocs serve
 ```

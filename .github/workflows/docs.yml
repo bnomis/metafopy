@@ -24,7 +24,7 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: "3.14.8"
-      - run: uv sync --locked --no-dev --group docs --extra interactive
+      - run: uv sync --locked --no-dev --group docs --group interactive
       - name: Build
         if: github.event_name == 'pull_request'
         run: .venv/bin/mkdocs build --strict

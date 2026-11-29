@@ -26,7 +26,7 @@ This checkout had no `.venv` on 2026-10-26, and the tests need the
 
 **Subtasks:**
 
-- [x] Run `uv sync --extra interactive` and `pre-commit install` (the hooks were not installed on 2026-10-26)
+- [x] Run `uv sync --group interactive` and `pre-commit install` (the hooks were not installed on 2026-10-26)
 - [x] Create `src/metafopy/interactive/__init__.py` with `__all__ = ['forest_chart', 'funnel_chart', 'chart_data', 'ChartData']`, importing Altair first and raising `ImportError` naming the extra (`pip install "metafopy[interactive] @ git+https://github.com/bnomis/metafopy"`) when it is missing
 - [x] Do not import the package from `src/metafopy/__init__.py`
 - [x] Write `data.py`: the frozen `ChartData` dataclass with the `studies` columns `slab, yi, vi, sei, ci_lb, ci_ub, weight, order, href, group, fill` and the `pooled` columns `label, estimate, ci_lb, ci_ub, pi_lb, pi_ub, k, tau2, I2`

@@ -5,6 +5,7 @@
 **Version:** 1
 
 The spec's decisions were answered on 2026-11-22 (`agents/reviews/property-tests-for-metafopy-helpers-spec.md`):
+
 - D1: all three groups get property tests (A, the numerical kernels; B, number formatting; C, names, formulas and strings);
 - D2: the T2 findings under `src/audit` and `bin` belong to the harness item, so they are judged here but never tested.
 
@@ -347,7 +348,7 @@ ledger says so.
   length and distinctness over colliding labels, and singletons unchanged only over labels without dots. Task 9's re-judge should note R's
   output in the candidate's ledger `reason`.
 - `datatools.make_names` is tested on ASCII input only (R's `?make.names` admits locale letters).
-- `interactive/forest.py` needs the `interactive` extra (`uv sync --frozen --extra interactive`; installed 2026-11-21)
+- `interactive/forest.py` needs the `interactive` extra (`uv sync --frozen --group interactive`; installed 2026-11-21)
 - 2026-11-22 (operator session): closed on the same rule as Task 3. `make_unique` is filed in `TODO.md` with a strict `xfail`, and its fix is
   that item's work.
 
