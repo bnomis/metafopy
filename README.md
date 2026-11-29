@@ -41,7 +41,8 @@ The user manual is in `docs/` (for example the installation page, tutorial, user
 Build and browse it with:
 
 ```bash
-uv pip install -r docs/requirements.txt
+uv sync --group docs --extra interactive
+source bin/activate.sh
 mkdocs serve
 ```
 
