@@ -271,7 +271,7 @@ Spec: agents/specs/r-oracle-pin/spec.md; tasks: agents/tasks/r-oracle-pin/tasks-
 Causes, from the run's `wrong-or-missing-full.md`:
 
 - the R universe differs from data/universe.json; refresh it with `bin/metafor-audit.sh --update-universe` (1 cases; `universe`)
-- Stale ledger entries: construct/glmm_cm/* refused-where-R-works 'EstimationError: Cannot compute var-cov matrix of the fixed effects.', */glmm_rs* value-diff, matrix/dfbetas/mv_wide value-diff '*element 17: R None*', matrix/rstudent/mv_wide print-diff "*line 19: R '18      NA     NA      NA'*", options/selmodel/* print-diff "*R 'delta.1 *', Python 'delta.1 *'"
+- Stale ledger entries: construct/glmm_cm/*refused-where-R-works 'EstimationError: Cannot compute var-cov matrix of the fixed effects.', */glmm_rs* value-diff, matrix/dfbetas/mv_wide value-diff '*element 17: R None*', matrix/rstudent/mv_wide print-diff "*line 19: R '18      NA     NA      NA'*", options/selmodel/* print-diff "*R 'delta.1*', Python 'delta.1 *'"
 <!-- doc-counts: accept-end -->
 
 Done: 2026-11-03 - agents/specs/r-oracle-pin/spec.md, agents/tasks/r-oracle-pin/tasks-1.md.
@@ -437,7 +437,7 @@ Causes, from the run's `wrong-or-missing-full.md`:
 
 - `$prob` element 0: R 0.00197382147421394, Python 0.0019733636664781558 (relative 0.00023) (1 cases; `predict`)
 - line 11: R 'QM(df = 1) = 76.2183, p-val < .0001', Python 'QM(df = 1) = 76.2266, p-val < .0001' (5 cases; `rma`, `rma.glmm`)
-- line 11: R '-0.7138  0.1691  -4.2219  <.0001  -1.0451  -0.3824  ***', Python '-0.7138  0.1690  -4.2225  <.0001  -1.0451  -0.3825  ***' (2 cases; `rma.glmm`)
+- line 11: R '-0.7138  0.1691  -4.2219  <.0001  -1.0451  -0.3824  ***', Python '-0.7138  0.1690  -4.2225  <.0001  -1.0451  -0.3825***' (2 cases; `rma.glmm`)
 - line 3: R 'tau^2 (estimated amount of residual heterogeneity):     0.2733', Python 'tau^2 (estimated amount of residual heterogeneity):      (2 cases; `rma.glmm`)
 - line 5: R 'I^2 (residual heterogeneity / unaccounted variability): 61.79%', Python 'I^2 (residual heterogeneity / unaccounted variability):  (1 cases; `rma.glmm`)
 - line 8: R 'Wld(df = 12) = 268.5990, p-val < .0001', Python 'Wld(df = 12) = 191.7124, p-val < .0001' (1 cases; `rma.glmm`)
@@ -508,7 +508,7 @@ Fix direction: the decision of 2026-11-04 named location-scale and GLMM fits onl
 - `$pval.delta` element 1: R 9.65330124664416e-05, Python 9.648235818601725e-05 (relative 0.00052) (1 cases; `selmodel`)
 - `$se` element 0: R 0.0695218232173794, Python 0.06949089045726904 (relative 0.00044) (1 cases; `selmodel`)
 - `$zval` element 0: R -2.3598482640218, Python -2.360898712835864 (relative 0.00044) (1 cases; `selmodel`)
-- line 5: R '-0.1641  0.0695  -2.3598  0.0183  -0.3003  -0.0278  *', Python '-0.1641  0.0695  -2.3609  0.0182  -0.3003  -0.0279  *' (3 cases; `rma`, `selmodel`)
+- line 5: R '-0.1641  0.0695  -2.3598  0.0183  -0.3003  -0.0278  *', Python '-0.1641  0.0695  -2.3609  0.0182  -0.3003  -0.0279*' (3 cases; `rma`, `selmodel`)
 
 Note 2026-11-04: the `profile` causes the gosh item carried belong here. The slice `--only vif --only dfbetas --only profile` (`.audit/runs/20261104-071144`, local) lists `[]$ci.lb$intrcpt` and `[]$ci.ub$intrcpt` element 3 with R None, Python a value, on `matrix/profile/sel_bcg`, `matrix/profile/sel_digits` and the `options/profile/sel_bcg/*` cases, and `[]$ci.lb$intrcpt` element 2 (R -0.402157171730945, Python -0.40209684929512357) and `[]$ci.ub$ablat` on `matrix/profile/sel_mods_bcg`.
 
@@ -537,8 +537,8 @@ Causes, from the run's `wrong-or-missing-full.md`:
 - `$se` element 0: R 0.0695218232173794, Python 0.06949089045726904 (relative 0.00044) (1 cases; `selmodel`)
 - `$zval` element 0: R -2.3598482640218, Python -2.360898712835864 (relative 0.00044) (1 cases; `selmodel`)
 - `[]$ci.ub$ablat` element 2: R -0.0128066816910312, Python -0.012807994996842143 (relative 0.0001) (1 cases; `profile`)
-- `element #: R #   < p <= #     #   #   NA    NA    NA     NA     NA , Python #   < p <= #  ` element 22: R 0.1   < p <= 0.5     2   98.1051   NA    NA    NA     NA     NA , Python 0.1   < p <= 0.5     2   98.1050   NA    NA    NA     (1 cases; `print`)
-- line 5: R '-0.1641  0.0695  -2.3598  0.0183  -0.3003  -0.0278  *', Python '-0.1641  0.0695  -2.3609  0.0182  -0.3003  -0.0279  *' (3 cases; `rma`, `selmodel`)
+- `element #: R #   < p <= #     #   #   NA    NA    NA     NA     NA , Python #   < p <= #` element 22: R 0.1   < p <= 0.5     2   98.1051   NA    NA    NA     NA     NA , Python 0.1   < p <= 0.5     2   98.1050   NA    NA    NA     (1 cases; `print`)
+- line 5: R '-0.1641  0.0695  -2.3598  0.0183  -0.3003  -0.0278  *', Python '-0.1641  0.0695  -2.3609  0.0182  -0.3003  -0.0279*' (3 cases; `rma`, `selmodel`)
 - line 1: R 'Estimated number of missing studies on the left side: 0 (SE = 2.4267)', Python 'Estimated number of missing studies on the left s (3 cases; `trimfill`)
 - line 17: R '0.0037  2.1304  0.0017  0.9986  0.0000  4.1793', Python '0.0037  2.1307  0.0017  0.9986  0.0000  4.1798' (2 cases; `selmodel`)
 <!-- doc-counts: accept-end -->
@@ -1387,7 +1387,7 @@ the supplement's 19 effects. The article's example (section "Example", Figure 3)
 bundled `dat.baskerville2012` (`vi = se**2`). Fitted on 2026-11-19 with ML, metafopy and R metafor 5.2-1 agree to 4 decimals:
 
 | Model | Printed | metafopy and R |
-|---|---|---|
+| --- | --- | --- |
 | mean only, unadjusted: mean, se, tau2 | 0.555, 0.069, 0.016 | 0.5552, 0.0633, 0.0162 |
 | mean only, `type='beta'`: a, b, LRT, tau2, mean (se) | 0.473, 4.459, 7.847, 0.0, 0.115 (0.166) | 0.4731, 4.4613, 7.8469, 0.0000, 0.1147 (0.1664) |
 | `blind` moderator, unadjusted: not blinded (se), blinded (se), tau2 | 0.574 (0.098), 0.538 (0.090), 0.017 | 0.5731 (0.0925), 0.5397 (0.0868), 0.0163 |
@@ -1498,9 +1498,9 @@ article (BMJ 322(7289):757-763), not the Cochrane review, and the first Cochrane
 intervention combined events). Their printed totals are intervention 6636 people, 10649 person-years, 553 events, control 6631, 10426, 653. A search
 over every trial of that Table 1, each left out, as printed or with its arms swapped, matches the participants but misses the events by 10 or more
 and the person-years by about 9; 653 control events exceed every total the data allow. The 2011 (Issue 7) and 2012 updates have relative risks
-only. The authors' `metapoisson.do` (Google Drive folder linked from https://sites.google.com/compgen.org/lab/tools/poisson-meta-analysis) holds
+only. The authors' `metapoisson.do` (Google Drive folder linked from <https://sites.google.com/compgen.org/lab/tools/poisson-meta-analysis>) holds
 only the Wolf et al. ER-visit data, and the article's Stata appendix the Collins et al. ibuprofen data. Leads left: the BMJ article's web-extra
-trial table (doi:10.1136/bmj.322.7289.757), and asking the authors (Pantelis Bagos, pbagos@compgen.org) for the data behind the Hooper column.
+trial table (doi:10.1136/bmj.322.7289.757), and asking the authors (Pantelis Bagos, <pbagos@compgen.org>) for the data behind the Hooper column.
 <!-- doc-counts: accept-end -->
 
 <!-- doc-counts: accept-start found on 2026-11-19 - a dated record, not a claim about the present -->
@@ -1908,7 +1908,8 @@ Fix direction: reproduce first - run `uv run pytest --mpl --cov` over the whole 
 
 Note 2026-11-24: causes found from CI run 45335133105 (commit `00f7fda`); test order and coverage are not them (`test_coverage.py` then
 the `ls.vif` cases, and the whole of `test_derived.py`, pass locally with `--mpl --cov`, and the local `.venv` matches `uv sync --locked
---all-extras`). Four cases, all ill-conditioned location-scale fits on `dat.bcg`:
+--group interactive`). Four cases, all ill-conditioned location-scale fits on `dat.bcg`:
+
 - `differences.md` line 1442: with the three NA studies dropped (k = 10, five location columns) one study has leverage 1, so its HE residual
   in `start_alpha` (`src/metafopy/models/rma_ls_fit.py:312-321`) is zero in exact arithmetic; locally it is `2.3e-14` and the fit goes on,
   on CI the start is NaN and metafopy raises R's own error. The documented difference is a local round-off artefact.

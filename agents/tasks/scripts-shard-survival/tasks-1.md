@@ -42,7 +42,7 @@ checkout (checked 2026-11-02).
 
 **Notes:**
 
-- A worktree has no `.venv` or `.audit/Rlib`: build the environment with `uv sync --frozen --all-extras` (never edit `uv.lock`) and point
+- A worktree has no `.venv` or `.audit/Rlib`: build the environment with `uv sync --frozen --group interactive` (never edit `uv.lock`) and point
   `METAFOPY_AUDIT_RLIB` at the main checkout's `.audit/Rlib`, as `agents/tasks/audit-shard-survival/tasks-1.md` Task 6 did
 - The run directory lives in the worktree and is lost when the worktree is removed, so the Notes must carry the figures, not only the path
 - Baseline run, 2026-11-02, `bin/metafor-audit.sh --steps scripts` at commit `d811e57`, exit status 0, run directory

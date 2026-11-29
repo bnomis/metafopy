@@ -1,6 +1,6 @@
 # Review: the location-scale-fits-stable-across-platforms spec
 
-**Review page:** https://claude.ai/artifact/CmGGzkSKzMSKFE7pnXqeVY
+**Review page:** <https://claude.ai/artifact/CmGGzkSKzMSKFE7pnXqeVY>
 **Date:** 2026-11-24
 
 **What is being reviewed and how.** A new spec, `agents/specs/location-scale-fits-stable-across-platforms/spec.md` (with `measurements.md`), for
@@ -12,7 +12,7 @@ make.
 
 <!-- doc-counts: accept-start measured on 2026-11-24 - a dated record, not a claim about the present -->
 - Pass: CI run 45335133105 at `00f7fda` fails the test jobs on ubuntu, macOS and Windows.
-- Pass: the local `.venv` matches `uv sync --locked --all-extras`, and the failing tests pass locally with CI's flags, so the cause is numeric.
+- Pass: the local `.venv` matches `uv sync --locked --group interactive`, and the failing tests pass locally with CI's flags, so the cause is numeric.
 - Pass: pre-commit passes on the spec, its measurements and the index row.
 <!-- doc-counts: accept-end -->
 

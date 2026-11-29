@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
 
 ```text
 bin/linux-tests.sh [--arch arm64|amd64] [--probe OUT_DIR] [-- PYTEST_ARGS...]
-    Build (or reuse) the image from bin/linux-tests.Dockerfile for linux/<arch>, copy the working tree into it, run `uv sync --locked --all-extras`, then
+    Build (or reuse) the image from bin/linux-tests.Dockerfile for linux/<arch>, copy the working tree into it, run `uv sync --locked --group interactive`, then
     pytest with PYTEST_ARGS (default: the group test files, see Settings) or, with --probe, bin/platform-probe.py writing OUT_DIR/probe-linux-<arch>.json.
     Exit status: pytest's or the probe's; 2 when Docker is not running, the image cannot be built, or the arguments are wrong (a missing --arch or --probe value, an unknown argument, an --arch other than arm64 or amd64).
 ```
@@ -137,7 +137,7 @@ Platforms are those of run 43883708179 (2026-11-16): L Linux, M macOS (CI), W Wi
 mechanism is read from the test code on 2026-11-16; the cause is still to be confirmed.
 
 | Group (probe name) | Tests | Fails on | Compared against | Mechanism in the test |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `ls-bcg-reference` | `ls.*.bcg` log-link cases of `cases/location_scale.toml`, `property.ls.fit.REML.log.bcg` | REML: L; ML: W | `formulas.ls_reference_fit` | BFGS with `gtol` 1e-9 from `ls_starts`; a start whose result is not `success` (including "precision loss") is dropped, then the best kept one is polished by Nelder-Mead. On L no REML start counts as converged; on W the kept ML start is a worse stationary point |
 | `ls-identity-alpha` | `ls.fit.ML.identity.bcg` (L, W), `ls.fit.REML.identity.bcg` (L) | L, W | `ls_reference_fit`, identity link | SLSQP (`ftol` 1e-14) then Nelder-Mead; `ls_agree` allows `LS_RELATIVE` (1e-6) of the largest absolute `alpha`, so 2.7e-8 for the ML fit |
 | `selmodel-decreasing` | `selmodel.decreasing.bangertdrowns2004` | L, M, W | `test_derived.selmodel_maximum` | one SLSQP run (`ftol` 1e-15) from metafopy's start, `beta` unbounded, `delta` floored at 1e-6 with decreasing constraints; it runs away (beta -4.5, -2248) or stops |
@@ -204,7 +204,7 @@ cover a metafopy value that a robust reference shows is wrong.
 - streams the working tree (`git ls-files -co --exclude-standard`) into the container by `tar`, so the host `.venv`, `.audit` and untracked data never
   enter it and nothing in the checkout is written;
 - keeps uv's cache and the container's virtual environment in named Docker volumes per architecture (`metafopy-uv-cache`, `metafopy-venv-<arch>`);
-- runs `uv sync --locked --all-extras --python 3.14.8`, then `uv run pytest --mpl <args>` or the probe; it never re-locks.
+- runs `uv sync --locked --group interactive --python 3.14.8`, then `uv run pytest --mpl <args>` or the probe; it never re-locks.
 
 Linux on the development Mac runs `linux/arm64` natively. CI's Linux is x86_64, where OpenBLAS chooses other kernels, so arm64 agreement is checked, not
 assumed: the first measuring task runs the group tests in the arm64 container and compares the failing list with the Linux list of run 43883708179. If
@@ -214,7 +214,7 @@ arm64 is the fast loop and the comparison tells at once whether it is a faithful
 ### Windows and the CI Mac
 
 Windows exists only in CI, and the CI Mac differs from the development Mac, so both are measured through `.github/workflows/platform-probe.yml`: the
-`test` job's matrix (`ubuntu-26.04`, `macos-26`, `windows-2025-vs2026`, Python 3.14.8, `uv sync --locked --all-extras`), running
+`test` job's matrix (`ubuntu-26.04`, `macos-26`, `windows-2025-vs2026`, Python 3.14.8, `uv sync --locked --group interactive`), running
 `uv run python bin/platform-probe.py --out probe-${{ runner.os }}.json` and uploading it with `actions/upload-artifact` pinned to its newest release tag
 (checked with `gh api repos/actions/upload-artifact/releases/latest`, per the security rule on action pins). The probe is a separate workflow so that it
 runs whatever the tests do. Its outputs are fetched with `gh run download <id>` into a directory outside the repository (`$TMPDIR/metafopy-platform-probe/`);
@@ -253,7 +253,7 @@ only the figures copied into `measurements.md` are committed. How the workflow i
 ## Settings
 
 | Setting | Type | Default | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `linux-tests.sh --arch` | `arm64 \| amd64` | `arm64` | Container architecture (`linux/<arch>`) |
 | `linux-tests.sh --probe` | path | unset | Run the probe instead of pytest, writing `probe-linux-<arch>.json` there |
 | `linux-tests.sh` pytest arguments | list | the test files of the groups: `src/tests/correctness/test_derived.py`, `src/tests/correctness/test_properties.py`, `src/tests/test_nchg.py`, `src/tests/test_stepcon.py`, `src/tests/test_ls_vif.py`, `src/tests/test_audit4_numerics.py`, `src/tests/test_rma_ls.py`, `src/tests/test_selmodel.py` | Anything after `--` replaces them |
@@ -292,6 +292,7 @@ nothing. Windows can only be observed in CI, and the CI Mac fails tests the deve
 The shared rule is to push only when the user asks; this decision is that ask, or its refusal.
 **Affects:** whether acceptance can be proved before the merge; how many merges to `main` the work takes; outward-facing actions by an unattended queue.
 **Options:**
+
 - *Draft pull request*: the list pushes its branch, opens a draft PR, reads CI and probe results with `gh`, and loops until green; the PR is closed
   without merging after the usual local merge, and the remote branch deleted. CI runs about 40 minutes per push on Windows (2026-11-16).
 - *After the merge only*: the list merges with figures from the development Mac and the container; the probe workflow also triggers on `workflow_dispatch`

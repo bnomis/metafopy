@@ -54,7 +54,7 @@ location names `test_harness_errors.py` and `test_harness_accounts.py`;
 
 - Key files: `src/audit/steps.py`, `src/audit/cli.py`, `src/audit/recall.py`, `src/audit/data/r-versions.json`
 - A worktree has no `.audit/Rlib`: point `METAFOPY_AUDIT_RLIB` at the main checkout's `.audit/Rlib`, and build `.venv` with
-  `uv sync --frozen --all-extras` (never edit `uv.lock`)
+  `uv sync --frozen --group interactive` (never edit `uv.lock`)
 
 ---
 

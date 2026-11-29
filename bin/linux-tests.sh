@@ -15,7 +15,7 @@ usage() {
 Usage: bin/linux-tests.sh [--arch arm64|amd64] [--probe OUT_DIR] [-- PYTEST_ARGS...]
 
 Build (or reuse) the image of bin/linux-tests.Dockerfile for linux/<arch>, stream the working tree into a container, run
-`uv sync --locked --all-extras`, then pytest with PYTEST_ARGS, or with --probe bin/platform-probe.py writing
+`uv sync --locked --group interactive`, then pytest with PYTEST_ARGS, or with --probe bin/platform-probe.py writing
 OUT_DIR/probe-linux-<arch>.json.
 
   --arch ARCH       arm64 (default, native on an Apple silicon Mac) or amd64 (emulated; CI's Linux is x86_64)
@@ -95,4 +95,4 @@ git ls-files -co --exclude-standard -z | while IFS= read -r -d '' f; do [ -e "$f
         -e "UV_PYTHON=$PYTHON_VERSION" \
         -e PYTHONDONTWRITEBYTECODE=1 \
         "$IMAGE" \
-        bash -c 'set -e; bsdtar -xf -; uv sync --locked --all-extras --python "$0"; exec "${@:1}"' "$PYTHON_VERSION" "${RUN[@]}"
+        bash -c 'set -e; bsdtar -xf -; uv sync --locked --group interactive --python "$0"; exec "${@:1}"' "$PYTHON_VERSION" "${RUN[@]}"

@@ -77,7 +77,7 @@ architecture that reproduces CI's Linux failures is known.
 - [x] Write `bin/linux-tests.sh` as the spec's API and Linux reproduction say: `--arch arm64|amd64` (default `arm64`), `--probe OUT_DIR`, `-- PYTEST_ARGS`
       (default: the group test files of Settings); `docker info` first, exiting 2 with "Docker is not running: start Docker Desktop"; the tree streamed
       in by `tar` from `git ls-files -co --exclude-standard`; named volumes `metafopy-uv-cache` and `metafopy-venv-<arch>`;
-      `uv sync --locked --all-extras --python 3.14.8`, then `uv run pytest --mpl <args>` or the probe; never `uv lock`; exit with pytest's or the probe's
+      `uv sync --locked --group interactive --python 3.14.8`, then `uv run pytest --mpl <args>` or the probe; never `uv lock`; exit with pytest's or the probe's
       status. Give it `--help`
 - [x] Check it by running it: `--help`; a group run on arm64. (The Docker-not-running message is checked by reading the code path, since stopping the
       operator's Docker is not this task's to do)
@@ -163,7 +163,7 @@ environments can be compared.
 **Subtasks:**
 
 - [x] Write `.github/workflows/platform-probe.yml`: the `test` job's matrix of `.github/workflows/ci.yml` (`ubuntu-26.04`, `macos-26`,
-      `windows-2025-vs2026`, Python 3.14.8, `uv sync --locked --all-extras`), running
+      `windows-2025-vs2026`, Python 3.14.8, `uv sync --locked --group interactive`), running
       `uv run python bin/platform-probe.py --out probe-${{ runner.os }}.json` and uploading it with `actions/upload-artifact` pinned to its newest release
       tag (`gh api repos/actions/upload-artifact/releases/latest`; an exact tag, never a SHA, per the shared security rule); triggered by
       `workflow_dispatch` and by `pull_request` with the `paths` filter of D2 (`uv.lock`, `src/metafopy/**`, `src/tests/correctness/**`,
@@ -189,7 +189,7 @@ environments can be compared.
 
 - Depends on Task 3
 - Key files: `.github/workflows/platform-probe.yml`
-- Draft pull request: number 74 (https://github.com/bnomis/metafopy/pull/74); probe run 43972461382, CI run 43972460854
+- Draft pull request: number 74 (<https://github.com/bnomis/metafopy/pull/74>); probe run 43972461382, CI run 43972460854
 - CI runs about 40 minutes on Windows (2026-11-16); this task's CI results also show whether the two harness lists' skips hold on Windows
 
 ---

@@ -11,17 +11,17 @@ Each section is a dated record of what was measured, not a claim about the prese
 Images, read on 2026-11-16 (`docker buildx imagetools inspect`, `docker image inspect`):
 
 | Image | Digest or id |
-|---|---|
+| --- | --- |
 | `ubuntu:26.04` (index digest) | `sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db` |
 | `ghcr.io/astral-sh/uv:0.13.8` (index digest; newest release on 2026-11-12, no resolver quarantine in `pyproject.toml`) | `sha256:5cc1805e2426484abca4ad46ea783bab281fdb225fd82d8ce6d66a81254bac85` |
 | `metafopy-linux-tests:arm64` (built id) | `sha256:4e800974134e331f98e65345fecfb70cf8b3ae7dcdb08789eaa572d288569fbc` |
 | `metafopy-linux-tests:amd64` (built id) | `sha256:889741624b33684c0139fe26aaffe2c5c5ab83f510214f9deacf1b570fcc7049` |
 
-Group test files run with `bin/linux-tests.sh` (Python 3.14.8, `uv sync --locked --all-extras`), compared with the `ubuntu-26.04` job's `FAILED` lines of
+Group test files run with `bin/linux-tests.sh` (Python 3.14.8, `uv sync --locked --group interactive`), compared with the `ubuntu-26.04` job's `FAILED` lines of
 CI run 43883708179 (`test_r_takes_the_cluster_port_it_is_given` is one the two earlier harness lists fixed, so it is left out of the comparison):
 
 | Environment | Result | Failing tests not in CI's Linux list | CI's Linux failures that passed |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | arm64 container | 9 failed, 1420 passed | `glmm.fit.or.um.rs.fe.nielweise2007.beta`, `mv.confint.pl.tau2.berkey`, `test_ls_vif ... [stream]`, `test_identity_fit_bd_is_a_stationary_point` | all `ls.*REML*` cases, `property.mv.reml-score.kon`, `ls.fit.ML.identity.bcg`, `ls.heterogeneity.bcg`, `test_stepcon [rau_stepcon_mods]`, `test_ls_vif [seed]` |
 | amd64 container (emulated) | 7 failed, 1422 passed | `test_ls_vif ... [stream]`, `test_ml_se_..._at_tight_optimum[nielweise2007]`, `test_identity_fit_is_the_maximum[bcg_year_identity]` | all `ls.*REML*` cases, `property.mv.reml-score.kon`, `ls.fit.ML.identity.bcg`, `ls.heterogeneity.bcg`, `test_permutest_ls_boundary_fits_match_r`, `test_stepcon [rau_stepcon_mods]`, `[collins1985a]` of the tight-optimum test |
 
@@ -54,7 +54,7 @@ comparison above is not repeated: the probe's figures decide each group.
 repository). Every group ran in both without error. `environment()`:
 
 | | Development Mac | Linux arm64 container |
-|---|---|---|
+| --- | --- | --- |
 | `sys.platform`, machine | `darwin`, `arm64` | `linux`, `aarch64` |
 | OS | macOS 27.2.1 | Ubuntu 26.04.1 LTS, glibc 2.43 |
 | Python | 3.14.7 (Clang 21.0.0) | 3.14.8 (Clang 23.1.3) |
@@ -65,7 +65,7 @@ The Mac's Python is the main checkout's venv (3.14.7), not CI's 3.14.8; the figu
 Task 4. Figures below are the probe's, to the digits shown.
 
 | Group | Development Mac | Linux arm64 container |
-|---|---|---|
+| --- | --- | --- |
 | `ls-bcg-reference` (BFGS starts, message) | ML: all three start `success`; REML start0 "precision loss" (score 2.3e-06), start2 "precision loss" at another point (score 3.7), start1 success | ML start1 "precision loss" (score 2e-08); REML start0 success, start2 "precision loss" but at the same point as start1 (score 9e-09). Both: metafopy's `ll` -7.53929025 (ML), -8.087277925 (REML) equals the reference's; metafopy's score 5e-09 to 8e-09 (ML), 1e-09 to 6e-09 (REML) |
 | `ls-identity-alpha` (SLSQP) | ML reference `alpha` [-0.026658667, 0.002050667], `ll` -7.139288818, metafopy `ll` -7.139288823; REML starts 0, 2, 3 "Positive directional derivative" at [0.339135521, -0.0061661] (`ll` -7.988765268), start1 success at [0.01337, 0.001627] (`ll` -8.0808) | ML the same point to 1e-9; REML starts 0 and 2 succeed at [0.339135521, -0.0061661] and start4 ends at [0.01337, 0.001627]; reference `alpha` [0.33913552, -0.0061661], `ll` -7.988765268, equal to metafopy's. The scores of the free directions stay 742 (ML) and 98 (REML) on both: the optimum lies on the boundary `Z alpha = 0` |
 | `selmodel-decreasing` | reference converged: `ll` -17.421673311 against metafopy's -17.421673313, `ll` along the ray from metafopy's point to the end point constant to 1e-9 | reference ran away: end point beta -2.8667, tau2 1.3122, delta [1, 1e-06, 1e-06], `ll` -400.155; along the ray from metafopy's point `ll` falls from -17.42 to -56.2, -97.9, -135.4, -400.2. The reference's maximum is metafopy's point on both; no end point beats it |
@@ -102,7 +102,7 @@ What these two environments already show, before CI's three:
 recorded an assertion in its messages (the reference's SLSQP did not converge; its end point is below). `environment()`:
 
 | | CI Linux | CI Mac | CI Windows |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `sys.platform`, machine | `linux`, `x86_64` | `darwin`, `arm64` | `win32`, `AMD64` |
 | OS | Ubuntu 26.04.1 LTS, glibc 2.43 | macOS 26.7.2 | Windows Server 2025 (10.0.26100) |
 | Python, numpy, scipy | 3.14.8, 2.5.4, 1.18.1 | 3.14.8, 2.5.4, 1.18.1 | 3.14.8, 2.5.4, 1.18.1 |
@@ -111,7 +111,7 @@ recorded an assertion in its messages (the reference's SLSQP did not converge; i
 Figures below are the probe's, to the digits shown, in the order CI Linux / CI Mac / CI Windows.
 
 | Group | Figures |
-|---|---|
+| --- | --- |
 | `ls-bcg-reference` | metafopy's `ll` -7.53929 (ML) and -8.08728 (REML) on all three, equal to the reference's wherever it returns. BFGS "precision loss" starts: ML none / start1 / starts 0 and 1; REML start0 / start0 / starts 0 and 2. Windows REML start2 stops at another point (`ll` -8.35439, score 3.75), and Windows' reference ML result is that of start2, `ll` -9.47361 (alpha [-6.94693, -2.45755]) **below metafopy's -7.53929**: the reference's returned fit is a worse stationary point there |
 | `ls-identity-alpha` | metafopy equal on all three (ML `ll` -7.13929, REML -7.98877). REML reference: Linux ends at [0.0133747, 0.00162732] (`ll` -8.08078), Mac and Windows at [0.339136, -0.0061661] (`ll` -7.98877); the successful starts differ per platform; ML start2 on Linux fails with "Singular matrix E in LSQ subproblem" (`ll` infinite), on Mac reaches the point [0.202508, -0.00368196] (`ll` -7.89187) |
 | `selmodel-decreasing` | metafopy's point and `ll` -17.4217 equal on all three. The reference's SLSQP: Linux converges to metafopy's point; **Mac runs away** (beta -2248.16, tau2 2683050, `ll` -378.22); **Windows ends in "Positive directional derivative for linesearch"** at beta -3059.28, tau2 4973450 (`ll` -393.029). `ll` along the ray from metafopy's point falls to about -365 to -393 on the Mac and Windows; no end point beats metafopy's. A reference defect on the Mac and Windows |
@@ -179,7 +179,7 @@ Time, measured on the development Mac on 2026-11-17 (the Newton information is c
 `LS_NEWTON_STEPS` Newton steps, and the permutation refits keep the early stop of two agreeing starts):
 
 | Test | `main` (`fe73c5d`) | `83a5400` | now |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `test_random_permutation_p_values_follow_the_exact_ones` | 43.6 s | 843.7 s | 54.2 s |
 | `test_derived[ls.permutest.scale.exact.ML.z.bcglat]` | 24.9 s | 433.5 s | 29.5 s |
 | `test_derived[ls.permutest.location.exact.ML.z.bcglat]` | 18.6 s | 414.8 s | 24.2 s |
@@ -261,7 +261,7 @@ Group `mv-reml-score` (`property.mv.reml-score.kon`, absolute `tolerance` 1e-6),
 each `scipy.optimize.minimize` call's message, success flag, iteration count and largest absolute gradient in metafopy's own parameterisation.
 
 | Environment | BFGS message | Largest absolute gradient | Score of `sigma2` | Scale `tr(PZ)` | Score relative to scale |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Development Mac | "precision loss", `success` false, 11 iterations | 1.3e-10 | [1.4e-09, -8.3e-09] | [104.475, 962.612] | 1.3e-11, -8.6e-12 |
 | arm64 container | the same | 8.6e-11 | [1.8e-09, -5.3e-09] | the same | 1.7e-11, -5.5e-12 |
 | amd64 container (emulated) | the same | 1.3e-10 | [1.8e-09, -8.1e-09] | the same | 1.7e-11, -8.4e-12 |
@@ -275,7 +275,7 @@ the slack, so the cause (an earlier BFGS stop on Linux's libm and BLAS, accepted
 ### The CI probe run of commit `f57ab45` (probe run 44002318304, read on 2026-11-17)
 
 | Environment | BFGS message | Iterations | Largest absolute gradient | Score of `sigma2` | Score relative to scale |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | CI Linux | "precision loss", `success` false | 8 | 6.0e-07 | [1.3e-05, 3.7e-05] | 1.3e-07, 3.8e-08 |
 | CI Mac | the same | 11 | 1.3e-10 | [1.4e-09, -8.3e-09] | 1.3e-11, -8.6e-12 |
 | CI Windows | the same | 8 | 1.8e-05 | [5.1e-05, 1.1e-03] | 4.9e-07, 1.1e-06 |

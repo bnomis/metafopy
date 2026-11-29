@@ -6,10 +6,10 @@ Dated records for [the spec](spec.md). Never regenerate them: each figure belong
 
 ## CI
 
-Python 3.14.8, numpy 2.5.4, scipy 1.18.1 on every runner, `uv sync --locked --all-extras`, `uv run pytest --mpl --cov --cov-report=term-missing`.
+Python 3.14.8, numpy 2.5.4, scipy 1.18.1 on every runner, `uv sync --locked --group interactive`, `uv run pytest --mpl --cov --cov-report=term-missing`.
 
 | Test | Run 45270718992 (`93fea02`) | Run 45335133105 (`00f7fda`) |
-|---|---|---|
+| --- | --- | --- |
 | `test_page_examples_run[differences.md]` | fails on ubuntu-26.04, macos-26, windows-2025-vs2026 | fails on all three |
 | `test_derived[ls.vif.reestimate.ML.bcg2]` | `LinAlgError: Singular matrix` on all three | on ubuntu and macos; passes on windows |
 | `test_derived[ls.vif.REML.bcg2]` | ubuntu: location vif `4.723135238933293`, reference `4.723144269851787`; passes on macos and windows | ubuntu: `Singular matrix` in the reference fit; windows: vif `4.7231618202910175`, reference `4.723144270692351`; passes on macos |
@@ -43,7 +43,7 @@ R is 4.6.2 with metafor 5.2-1 from `.audit/Rlib`, OpenBLAS 0.3.34. The probes ar
 `ls_reference_fit` runs BFGS from five starts (intercepts `-1.40`, `-3.70`, `0.90`, `-6.01`, `3.20`, slopes 0). Per start, after `ls_newton_polish`:
 
 | Case | Starts ending at the interior optimum (score) | Starts ending at a degenerate point |
-|---|---|---|
+| --- | --- | --- |
 | `ls.vif.REML.bcg2` | 1st (`1.03e-05`, rejected), 2nd (`8.19e-06`, rejected), 4th (`9.30e-07`, kept) | 3rd and 5th: one BFGS step to `year` slope `-1.00986`, `tau2 = exp(-2000) = 0`, score exactly 0, kept |
 | `ls.vif.reestimate.ML.bcg2` | 2nd (`7.59e-07`, kept), 4th (`3.28e-06`, rejected) | 1st, 3rd, 5th, as above, kept |
 
@@ -60,7 +60,7 @@ only when the information is positive definite, no final Nelder-Mead for the log
 ### metafopy's location vif of `ls.vif.REML.bcg2`
 
 | Fit | Location vif | Log-likelihood | Largest score (raw `Z`) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | reference (committed) | `4.72314426735735` | `-7.602255954644` | `9.3e-07` |
 | metafopy, unperturbed | `4.723148585534548` (9.1e-07 relative from the reference: passes at 1e-6) | `-7.602255955362` | `2.0e-04` |
 | metafopy, `yi * (1 + 1e-15 N(0, 1))`, five draws | `4.723136993` to `4.723154747` (up to 2.2e-06 relative) | `-7.6022559549` to `...5527` | up to `5.5e-03` |
@@ -100,7 +100,7 @@ Largest relative change of each log-link fit of `src/tests/test_rma_ls.py` (`FIT
 `beta` and `se_alpha`; every fixture still passes at its committed tolerance and none is regenerated.
 
 | Fit | `alpha` | `beta` | `se_alpha` |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `bd_poly` | 1.3e-07 (largest `alpha`) | 4.3e-10 | 3.4e-08 |
 | `mc_factors` | 1.5e-08 | 1.2e-07 (largest `beta`) | 2.1e-08 |
 | `mo_quality` | 4.1e-08 | 2.9e-09 | 2.5e-07 (largest `se_alpha`) |
