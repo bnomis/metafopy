@@ -381,7 +381,11 @@ def hist_density(x: FloatArray, breaks: FloatArray) -> FloatArray:
 
 
 def density_r(x: FloatArray, adjust: float = 1.0, n: int = 512) -> tuple[FloatArray, FloatArray]:
-    """R's ``density(x, adjust = adjust)`` (gaussian kernel, ``bw.nrd0``, linear binning + FFT) as ``(x, y)``."""
+    """R's ``density(x, adjust = adjust)`` (gaussian kernel, ``bw.nrd0``, linear binning + FFT) as ``(x, y)``.
+
+    Follows the grid of R 4.4.0 and later (``old.coords = FALSE``), see ``density.default`` in
+    <https://github.com/wch/r-source/blob/trunk/src/library/stats/R/density.R> and the R 4.4.0 NEWS entry for PR#18337.
+    """
     x = numpy.asarray(x[numpy.isfinite(x)], dtype=numpy.float64)
     nx = x.shape[0]
     hi = float(numpy.std(x, ddof=1))
@@ -414,7 +418,8 @@ def density_r(x: FloatArray, adjust: float = 1.0, n: int = 512) -> tuple[FloatAr
             y[0] += w * fx[i]
         elif ii == ny - 1:
             y[ii] += w * (1 - fx[i])
-    kords = numpy.linspace(0, 2 * (up_b - lo_b), 2 * n_pts)
+    # R >= 4.4.0 (``old.coords = FALSE``) runs the kernel grid to (2n - 1) / (n - 1) * (up - lo), not 2 * (up - lo).
+    kords = numpy.linspace(0, (2 * n_pts - 1) / (n_pts - 1) * (up_b - lo_b), 2 * n_pts)
     kords[n_pts + 1 :] = -kords[n_pts - 1 : 0 : -1]
     kords = numpy.exp(-0.5 * (kords / bw) ** 2) / (bw * math.sqrt(2 * math.pi))
     kords_fft = numpy.fft.fft(kords)

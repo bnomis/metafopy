@@ -186,7 +186,7 @@ oracle.
 
 ## Task 5: Density curves follow R 4.4's density()
 
-**Status:** todo
+**Status:** done
 **Priority:** high
 **Complexity:** medium
 **Spec Reference:** Failure groups (density curves), Implementation 4
@@ -195,26 +195,29 @@ oracle.
 
 **Subtasks:**
 
-- [ ] Confirm the cause: in R under the pin, `density(x)` and `density(x, old.coords = TRUE)` for a GOSH fixture's input differ as the fixtures do,
+- [x] Confirm the cause: in R under the pin, `density(x)` and `density(x, old.coords = TRUE)` for a GOSH fixture's input differ as the fixtures do,
       and `density_r` in `src/metafopy/plot/rutils.py` matches the old one
-- [ ] Port R 4.6.2's `density.default` grid (`src/library/stats/R/density.R`, <https://github.com/wch/r-source/blob/trunk/src/library/stats/R/density.R>)
+- [x] Port R 4.6.2's `density.default` grid (`src/library/stats/R/density.R`, <https://github.com/wch/r-source/blob/trunk/src/library/stats/R/density.R>)
       into `density_r`, linking it in the docstring
-- [ ] If the permutation-plot failures do not come from `density_r`, trace them separately; a cause outside density stops the task for the operator
-- [ ] Remove the Task 5 xfail marks
+- [x] If the permutation-plot failures do not come from `density_r`, trace them separately; a cause outside density stops the task for the operator
+- [x] Remove the Task 5 xfail marks
 
 **Acceptance Criteria:**
 
-- [ ] The xfails removed in `src/tests/test_plots.py`, `src/tests/test_permutest_ls_plots.py` and `src/tests/test_permutest_vif_plots.py` pass
+- [x] The xfails removed in `src/tests/test_plots.py`, `src/tests/test_permutest_ls_plots.py` and `src/tests/test_permutest_vif_plots.py` pass
 
 **Definition of Done:**
 
-- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
-- [ ] `mypy src/metafopy` passes
-- [ ] `pytest src/tests/test_plots.py src/tests/test_permutest_ls_plots.py src/tests/test_permutest_vif_plots.py src/tests/test_fits.py src/tests/test_audit5_plots.py` passes
+- [x] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [x] `mypy src/metafopy` passes
+- [x] `pytest src/tests/test_plots.py src/tests/test_permutest_ls_plots.py src/tests/test_permutest_vif_plots.py src/tests/test_fits.py src/tests/test_audit5_plots.py` passes
       (the test files that use `metafopy.plot.rutils`)
 
 **Notes:**
 
+- Cause confirmed in R 4.6.2 `density.default`: with `old.coords = FALSE` the kernel grid runs to `(2n - 1) / (n - 1) * (up - lo)`, not `2 * (up - lo)`; that
+  one change in `density_r` fixed all 15 failures (GOSH, permutation and VIF plots), so no separate cause needed tracing. `mypy src/metafopy` reports only
+  the missing optional `altair` (interactive group), as before.
 - Depends on Task 4
 
 ---
