@@ -94,7 +94,7 @@ oracle.
 
 ## Task 3: One script regenerates every fixture
 
-**Status:** todo
+**Status:** done
 **Priority:** high
 **Complexity:** small
 **Spec Reference:** API (`bin/regenerate-fixtures.sh`), Error handling, Implementation 2, Settings (`METAFOPY_AUDIT_RLIB`)
@@ -103,20 +103,20 @@ oracle.
 
 **Subtasks:**
 
-- [ ] Write `bin/regenerate-fixtures.sh`: library from `METAFOPY_AUDIT_RLIB` (default `.audit/Rlib` at the repository root); exit non-zero naming
+- [x] Write `bin/regenerate-fixtures.sh`: library from `METAFOPY_AUDIT_RLIB` (default `.audit/Rlib` at the repository root); exit non-zero naming
       `src/audit/r/setup.R` when it does not exist; run `export_datasets.R` then every `generate_*.R` in name order, or only the scripts named as
       arguments, with `LC_ALL=C.UTF-8` and `R_LIBS` set; stop at the first failure; print each script's name and seconds
-- [ ] Replace the regeneration commands in `README.md`'s "Validation against R" section with `bin/regenerate-fixtures.sh` and the pinned library it
+- [x] Replace the regeneration commands in `README.md`'s "Validation against R" section with `bin/regenerate-fixtures.sh` and the pinned library it
       needs, keeping the `bin/fixture-drift.sh` paragraph
 
 **Acceptance Criteria:**
 
-- [ ] `bin/regenerate-fixtures.sh generate_blup_vif.R` runs that one script; `METAFOPY_AUDIT_RLIB=/nonexistent bin/regenerate-fixtures.sh` exits
+- [x] `bin/regenerate-fixtures.sh generate_blup_vif.R` runs that one script; `METAFOPY_AUDIT_RLIB=/nonexistent bin/regenerate-fixtures.sh` exits
       non-zero naming `setup.R`
 
 **Definition of Done:**
 
-- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [x] The task's commit passes its pre-commit hooks (never `--no-verify`)
 
 **Notes:**
 

@@ -52,12 +52,16 @@ mkdocs serve
 
 The publication that defines each method is the first numerical oracle; R metafor is the second. `src/tests/r/` holds the R scripts that generate JSON fixtures in `src/tests/reference/` (`generate_fixtures.R` is one of them; currently metafor 5.2-1, metadat 1.6-0). The fixtures are committed, so the normal test run needs no R.
 
-To regenerate them:
+To regenerate them, install the pinned R library once (`src/audit/r/setup.R`, see [src/audit/README.md](src/audit/README.md)) and run:
 
 ```bash
-LC_ALL=C.UTF-8 Rscript src/tests/r/export_datasets.R     # refresh bundled datasets
-LC_ALL=C.UTF-8 Rscript src/tests/r/generate_fixtures.R   # refresh src/tests/reference/*.json
+export METAFOPY_AUDIT_RLIB=<path to the pinned library>   # default: .audit/Rlib
+bin/regenerate-fixtures.sh                                 # every fixture and the bundled datasets
+bin/regenerate-fixtures.sh generate_blup_vif.R             # only the scripts named
 ```
+
+Each generator stops before writing if R or a package differs from `src/audit/data/r-versions.json`, and records the versions it ran under in the
+fixture's `meta`.
 
 The same metafor release gives slightly different numbers on another platform or R version, so `git diff` shows changes after any regeneration. To
 see whether any is larger than the tolerance the tests compare against the fixtures with, run:
