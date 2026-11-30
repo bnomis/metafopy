@@ -224,7 +224,7 @@ oracle.
 
 ## Task 6: GLMM fits match the pinned lme4
 
-**Status:** todo
+**Status:** in-progress
 **Priority:** high
 **Complexity:** large
 **Spec Reference:** Failure groups (GLMM), Implementation 4
@@ -233,7 +233,7 @@ oracle.
 
 **Subtasks:**
 
-- [ ] Find the cause of each failure: compare the regenerated with the committed fixture for `rs_fe` (ML log-likelihood -196 to -127) and the
+- [x] Find the cause of each failure: compare the regenerated with the committed fixture for `rs_fe` (ML log-likelihood -196 to -127) and the
       other cases, and check lme4's NEWS between the version the old fixtures used and 2.1-0
 - [ ] Change metafopy to give R's new values; where R's value is unreachable, a package is at fault, or a correctness case in
       `src/tests/correctness/` disagrees, stop the task for the operator, naming the case and both values
@@ -253,6 +253,22 @@ oracle.
 
 **Notes:**
 
+- **Fixed (2026-11-30):** lme4 2.1-0's NEWS says normalising constants are now included in the log-likelihoods and deviances of fits with
+  `nAGQ > 1`, as the Laplace fit and `glm()` already had. `fit_glmm` in `src/metafopy/core/glmm.py` reported `-deviance/2` there (`loglik -= sat`)
+  and now always adds `family_constant`. That fixed `rs_fe`, `rr_rs_fe`, `irr_rs_sqrt_fe`, `or_rs_cloglog_fe` and `or_rs_probit_fe`
+  (their xfail marks are removed).
+- **Blocked on the operator (2026-11-30):** six failures remain, none from the log-likelihood; each is a value R's optimiser or lme4 gives that
+  metafopy's exact optimum cannot reach. They keep their Task 6 xfail marks in `src/tests/pinned_oracle_xfails.py`:
+  - `test_rma_glmm.py::test_fit[plo_mod]`: `ci_lb` differs by 9.2e-4 relative, tolerance 5e-4 (lme4's loose optimiser stop).
+  - `test_rma_glmm.py::test_print_exact[fs_ml_mod_na]`: R's `tau2` is 1.78e-18 (theta 1.3e-9 at the boundary), so R prints `tau 0.0000`; metafopy
+    gives exactly 0 and prints `0`.
+  - `test_rma_glmm.py::test_print_layout[el_fe_mod]`: under lme4 2.1-0 R warns "Cannot invert the Hessian for the saturated model", so `QE_Wld`
+    and its p-value are NA, `se` moves from 0.08218 to 0.08221; metafopy gives a finite `QE_Wld`.
+  - `test_fits.py::test_forest_matches_metafor[forest_glmm]` (`-0.75` against R's `-0.74`), `test_fits.py::test_radial_matches_metafor[glmm]`
+    (relative difference 2.6e-5, tolerance 1e-5) and `test_emmeans.py::test_glmm_and_location_scale` (`asymp.UCL` 0.1545 against 0.1560): the
+    default `UM.FS` fit differs from R's by optimiser noise of order 1e-5 to 1e-4.
+  The decision needed: widen these tests' tolerances to R's optimiser noise, reproduce lme4's saturated-model Hessian failure, or leave them
+  xfailed.
 - Depends on Task 4
 
 ---

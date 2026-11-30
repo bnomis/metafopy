@@ -638,11 +638,9 @@ def fit_glmm(
     theta = normalise_theta(res.x[q:], prob.structure, snap=lme4_conventions)
     with numpy.errstate(all='ignore'):
         loglik, modes, A = evaluate(prob, beta, theta, nagq)
-        # lme4 reports the true log-likelihood for the Laplace fit but -deviance/2 for adaptive quadrature
-        if nagq == 1 or not lme4_conventions:
-            loglik += metafopy.core.glm.family_constant(prob.family, prob.y, prob.size)
-        else:
-            loglik -= sat
+        # lme4 2.1-0 includes the normalising constants for adaptive quadrature too (NEWS: "normalizing constants are now included in the
+        # log-likelihoods and deviances of models fitted with nAGQ>1"); older lme4 reported -deviance/2 there
+        loglik += metafopy.core.glm.family_constant(prob.family, prob.y, prob.size)
         cov = hessian_covariance(deviance, beta, theta, prob.structure, bounded=lme4_conventions)
         if cov is None:
             if not lme4_conventions:
