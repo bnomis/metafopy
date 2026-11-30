@@ -296,7 +296,7 @@ def test_funnel_chart_href(fit: metafopy.RMAResult, bcg: pandas.DataFrame) -> No
 def test_funnel_chart_from_chart_data_matches_fit(fit: metafopy.RMAResult) -> None:
     from_fit = metafopy.interactive.funnel_chart(fit).to_dict()
     from_data = metafopy.interactive.funnel_chart(metafopy.interactive.chart_data(fit)).to_dict()
-    assert region(from_fit) == pytest.approx(region(from_data))
+    assert region(from_fit) == [pytest.approx(row) for row in region(from_data)]
     assert datasets(from_fit, 'x') == datasets(from_data, 'x')
 
 

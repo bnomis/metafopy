@@ -56,7 +56,7 @@ def test_ridge_fit_is_unchanged() -> None:
     """No restart is accepted where the higher likelihood is on the ridge: the fit equals the single start's."""
     on, off = permuted(RIDGE), permuted(RIDGE, restarts=False)
     assert numpy.abs(off.alpha).max() > 10
-    assert on.fit_stats.loc['ll', 'ML'] == off.fit_stats.loc['ll', 'ML']
+    assert on.fit_stats['ML']['ll'] == off.fit_stats['ML']['ll']
     assert numpy.array_equal(on.alpha, off.alpha)
 
 
