@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "Rsolnp"))
 
 options(useFancyQuotes = FALSE, width = 200)
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
@@ -157,4 +159,5 @@ ref$bind <- list(
   rbind_ni = frame(rbind(nia, nia))
 )
 
+ref$meta <- fixture_meta()
 write_json(ref, "src/tests/reference/phase12/audit4_vcov.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null")

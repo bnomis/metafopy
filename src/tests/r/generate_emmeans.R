@@ -8,6 +8,8 @@ suppressPackageStartupMessages({
   library(emmeans)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "emmeans", "jsonlite", "lme4", "Rsolnp"))
 
 out_dir <- "src/tests/reference/phase9"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
@@ -339,5 +341,7 @@ gn4 <- quiet(emmprep(resn4))
 specs4 <- c(sub = "~sub", subby = "~sub | grp * lat", grp = "~grp", lat = "~lat", all = "~lat * grp * sub", one = "~1")
 nest_suite("n4", gn4, specs4, weights = c("proportional"))
 
+cases <- length(out)
+out$meta <- fixture_meta()
 write(toJSON(out, auto_unbox = TRUE, digits = NA, na = "null", null = "null"), file.path(out_dir, "emmeans.json"))
-cat("wrote", length(out), "cases\n")
+cat("wrote", cases, "cases\n")

@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metaBLUE)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "estmeansd", "metaBLUE", "jsonlite"))
 
 out_dir <- "src/tests/reference/phase10"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
@@ -21,7 +23,10 @@ df <- function(d) {
   list(names = names(d), columns = cols)
 }
 mat <- function(m) list(values = unname(as.matrix(m)), rownames = rownames(m), colnames = colnames(m))
-save <- function(x, name) write(toJSON(x, auto_unbox = TRUE, digits = NA, na = "null", null = "null", matrix = "rowmajor"), file.path(out_dir, paste0(name, ".json")))
+save <- function(x, name) {
+  x$meta <- fixture_meta()
+  write(toJSON(x, auto_unbox = TRUE, digits = NA, na = "null", null = "null", matrix = "rowmajor"), file.path(out_dir, paste0(name, ".json")))
+}
 
 out <- list()
 

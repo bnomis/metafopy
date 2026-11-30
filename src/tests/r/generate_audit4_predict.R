@@ -10,6 +10,8 @@ suppressPackageStartupMessages({
   library(clubSandwich)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "clubSandwich", "jsonlite", "Rsolnp"))
 
 options(useFancyQuotes = FALSE, width = 200)
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
@@ -175,4 +177,5 @@ out$ls_na <- list(
   loc_only = ls_na(function() rma(yi, vi, mods = ~ablat, scale = ~1, data = dna))
 )
 
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase12/audit4_predict.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null")

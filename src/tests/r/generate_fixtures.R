@@ -11,6 +11,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 source("src/tests/r/cases.R")
 
 out_dir <- "src/tests/reference"
@@ -86,9 +88,7 @@ for (case_name in names(cases)) {
     escalc = case$escalc,
     yi = dat$yi, vi = dat$vi,
     fits = fits,
-    meta = list(metafor = as.character(packageVersion("metafor")),
-                metadat = as.character(packageVersion("metadat")),
-                R = R.version.string)
+    meta = fixture_meta()
   )
   write_json(fixture, file.path(out_dir, paste0(case_name, ".json")),
              auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)

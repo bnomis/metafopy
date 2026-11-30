@@ -10,6 +10,8 @@ suppressPackageStartupMessages({
   library(clubSandwich)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "clubSandwich", "jsonlite"))
 
 options(useFancyQuotes = FALSE, width = 200)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -106,6 +108,6 @@ rob <- robust(mv1, cluster = district)
 pr <- predict(rob, newmods = c(-5, 0, 5))
 out$predict_mv <- list(pred = num(pr$pred), se = num(pr$se), ci_lb = num(pr$ci.lb), ci_ub = num(pr$ci.ub), pi_lb = num(pr$pi.lb), pi_ub = num(pr$pi.ub))
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), clubSandwich = as.character(packageVersion("clubSandwich")), metadat = as.character(packageVersion("metadat")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/phase4", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/phase4/robust.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)

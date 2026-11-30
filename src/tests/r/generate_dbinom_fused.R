@@ -7,6 +7,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 options(useFancyQuotes = FALSE)
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
@@ -35,7 +37,6 @@ set.seed(99)
 out$gosh_random_global <- gsh(r13, subsets = 100)
 
 ### Which R made this ---------------------------------------------------------------
-out$meta <- list(metafor = as.character(packageVersion("metafor")), R = R.version.string, platform = R.version$platform,
-                 probe = sprintf("%a", dbinom(10, 13, 0.5)))
+out$meta <- c(fixture_meta(), list(probe = sprintf("%a", dbinom(10, 13, 0.5))))
 write_json(out, "src/tests/reference/phase12/dbinom_fused.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase12/dbinom_fused.json\n")

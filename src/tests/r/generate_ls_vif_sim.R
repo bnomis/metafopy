@@ -10,6 +10,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 options(useFancyQuotes = FALSE, width = 200)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -56,4 +58,5 @@ v <- vif(res_l, sim = 8, seed = 5, progbar = FALSE)
 out$loc_only <- c(part(v), list(print = printed(v)))
 
 dir.create("src/tests/reference/phase6", showWarnings = FALSE, recursive = TRUE)
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase6/ls_vif_sim.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null")

@@ -52,7 +52,7 @@ oracle.
 
 ## Task 2: Record and check the pin in every generator
 
-**Status:** todo
+**Status:** done
 **Priority:** high
 **Complexity:** large
 **Spec Reference:** API (`require_pin`, `fixture_meta`), Error handling, Implementation 1, Settings (`METAFOPY_FIXTURES_UNPINNED`)
@@ -61,28 +61,28 @@ oracle.
 
 **Subtasks:**
 
-- [ ] Write `src/tests/r/common.R`: source `src/audit/r/common.R` for `r_identity()`; `require_pin(packages)` reads `src/audit/data/r-versions.json`,
+- [x] Write `src/tests/r/common.R`: source `src/audit/r/common.R` for `r_identity()`; `require_pin(packages)` reads `src/audit/data/r-versions.json`,
       compares R's version, `R_fma` and each package's installed version (skipping the names in `METAFOPY_FIXTURES_UNPINNED`), and on any
       difference calls `stop()` listing each as `<name> <installed>, pin <pinned>` and saying `bin/regenerate-fixtures.sh` runs under the pinned
       library installed by `src/audit/r/setup.R`; platform is not compared
-- [ ] `fixture_meta(packages)` returns `r_identity()` plus each package's version, plus `unpinned` (a list) when `METAFOPY_FIXTURES_UNPINNED` is set
-- [ ] In every `src/tests/r/export_datasets.R` and `src/tests/r/generate_*.R`: source `src/tests/r/common.R`, call `require_pin()` with the packages
+- [x] `fixture_meta(packages)` returns `r_identity()` plus each package's version, plus `unpinned` (a list) when `METAFOPY_FIXTURES_UNPINNED` is set
+- [x] In every `src/tests/r/export_datasets.R` and `src/tests/r/generate_*.R`: source `src/tests/r/common.R`, call `require_pin()` with the packages
       it loads before computing anything, and replace its hand-written `meta` with `fixture_meta()` of the same packages; a generator that writes
       no `meta` today gets one
-- [ ] Remove `elapsed` from `src/tests/r/generate_glmm.R` and any other generator that records it: `grep -rn elapsed src/tests/r` finds no write
+- [x] Remove `elapsed` from `src/tests/r/generate_glmm.R` and any other generator that records it: `grep -rn elapsed src/tests/r` finds no write
       of it to a fixture
-- [ ] Run one generator under a library that differs (`R_LIBS` pointing at an empty scratch library ahead of the pin, so metafor is missing) and
+- [x] Run one generator under a library that differs (`R_LIBS` pointing at an empty scratch library ahead of the pin, so metafor is missing) and
       check it stops before writing, naming metafor
 
 **Acceptance Criteria:**
 
-- [ ] `grep -L 'require_pin(' src/tests/r/export_datasets.R src/tests/r/generate_*.R` lists nothing
-- [ ] `generate_audit_snippets.R` keeps its own check and also records `fixture_meta()`
+- [x] `grep -L 'require_pin(' src/tests/r/export_datasets.R src/tests/r/generate_*.R` lists nothing
+- [x] `generate_audit_snippets.R` keeps its own check and also records `fixture_meta()`
 
 **Definition of Done:**
 
-- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
-- [ ] `Rscript src/tests/r/generate_blup_vif.R` under the pin exits 0 and leaves `git diff --stat src/tests/reference` showing only that file
+- [x] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [x] `Rscript src/tests/r/generate_blup_vif.R` under the pin exits 0 and leaves `git diff --stat src/tests/reference` showing only that file
       (restore it with `git checkout` before committing; Task 4 regenerates everything)
 
 **Notes:**

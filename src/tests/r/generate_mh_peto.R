@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 options(useFancyQuotes = FALSE)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -95,7 +97,7 @@ out$errors <- list(
   peto_no_events = err(rma.peto(ai = c(0, 0), bi = c(5, 6), ci = c(0, 0), di = c(5, 6)))
 )
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), metadat = as.character(packageVersion("metadat")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/phase3", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/phase3/mh_peto.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase3/mh_peto.json\n")

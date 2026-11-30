@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 options(useFancyQuotes = FALSE, width = 200)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -45,6 +47,6 @@ out <- list(
   print = printed(res),
   vcv_check = list(dim = dim(C), diag_head = num(diag(C)[1:5]), cor_corner = num(A[1:3, 1:3]), tips = tree$tip.label[1:3])
 )
-out$meta <- list(metafor = as.character(packageVersion("metafor")), metadat = as.character(packageVersion("metadat")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/phase4", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/phase4/moura2021.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)

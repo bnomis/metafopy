@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "numDeriv"))
 
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 out <- list()
@@ -43,4 +45,5 @@ hes <- function(r) {
 }
 out$identity <- list(r4 = hes(4), r8 = hes(8))
 
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase12/audit4_numerics.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null")

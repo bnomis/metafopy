@@ -3,6 +3,8 @@
 # Usage (from the repository root):  Rscript src/tests/r/export_datasets.R
 
 suppressPackageStartupMessages(library(metadat))
+source("src/tests/r/common.R")
+require_pin(c("metadat"))
 source("src/tests/r/cases.R")
 
 out_dir <- "src/metafopy/datasets/data"

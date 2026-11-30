@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 core <- function(res) list(
@@ -80,6 +82,6 @@ out$measure_or_subset <- core(rma(measure = "OR", ai = tpos, bi = tneg, ci = cpo
 out$measure_pr_add <- core(rma(measure = "PLO", xi = ci, ni = n1i, data = dat.nielweise2007, add = 0.25, to = "all"))
 out$test_hksj <- core(rma(yi, vi, data = dat, test = "hksj"))
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/extras", showWarnings = FALSE, recursive = TRUE)
 writeLines(toJSON(out, auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE), "src/tests/reference/extras/rma_uni_help.json")

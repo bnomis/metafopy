@@ -7,6 +7,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "lme4"))
 
 options(useFancyQuotes = FALSE)
 grab <- function(expr) {
@@ -36,4 +38,5 @@ out$confint_pl <- grab(confint(res, type = "PL", verbose = TRUE))
 dat2 <- dat.hackshaw1998
 out$trimfill <- grab(trimfill(rma(yi, vi, data = dat2, method = "FE"), verbose = TRUE))
 out$fsn <- grab(fsn(res, verbose = TRUE))
+out$meta <- lapply(fixture_meta(), jsonlite::unbox)
 write_json(out, "src/tests/reference/phase7/verbose.json", auto_unbox = TRUE, digits = NA, pretty = TRUE)

@@ -6,6 +6,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 options(useFancyQuotes = FALSE)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -176,6 +178,6 @@ out$tes_sei <- te(dat$yi, sei = sqrt(dat$vi))
 out$tes_big_chi2 <- te(hack$yi, hack$vi)
 out$tes_two_lim <- te(dat$yi, dat$vi, tes.alternative = "two.sided", theta = -0.7)
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), R = R.version.string)
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase2/bias.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase2/bias.json\n")

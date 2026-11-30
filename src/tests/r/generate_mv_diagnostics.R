@@ -8,6 +8,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(as.matrix(x)))
 frame <- function(d) list(rows = rownames(d), cols = colnames(d), values = lapply(as.list(as.data.frame(d)), num))
@@ -102,4 +104,5 @@ out$kna <- list(
 options(na.action = "na.omit")
 
 dir.create("src/tests/reference/phase7", showWarnings = FALSE)
+out$meta <- fixture_meta()
 write(toJSON(out, auto_unbox = TRUE, digits = NA, na = "null"), "src/tests/reference/phase7/mv_diagnostics.json")

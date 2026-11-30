@@ -10,6 +10,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "lme4"))
 
 options(useFancyQuotes = FALSE)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -154,7 +156,7 @@ out$errors <- list(
   bad_link_fe = err(b2(model = "UM.FS", link = "bogus", method = "FE"))
 )
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), lme4 = as.character(packageVersion("lme4")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/phase9", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/phase9/glmm_links.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase9/glmm_links.json\n")

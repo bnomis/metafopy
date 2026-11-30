@@ -7,6 +7,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "lme4"))
 
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 pr <- function(p) {
@@ -49,4 +51,5 @@ out$un_hetvar <- pr(suppressWarnings(predict(resun, newmods = diag(2), tau2.leve
 dat4 <- dat.bcg
 resgl <- rma.glmm(measure = "OR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = dat4)
 out$glmm <- pr(predict(resgl, prob = "<0", hetvar = 0.1, vcov = TRUE, addx = TRUE))
+out$meta <- fixture_meta()
 write(toJSON(out, auto_unbox = TRUE, digits = NA, na = "null", null = "null"), "src/tests/reference/phase7/predict_args.json")

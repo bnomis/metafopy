@@ -7,6 +7,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "lme4", "Rsolnp"))
 
 options(useFancyQuotes = FALSE, width = 200)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -76,4 +78,5 @@ errs <- list(
 )
 out$errors <- lapply(errs, function(e) tryCatch({ suppressWarnings(eval(e)); "no error" }, error = function(err) conditionMessage(err)))
 
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase11/hettest.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null")

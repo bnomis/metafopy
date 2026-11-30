@@ -10,6 +10,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "Rsolnp"))
 
 pdf(NULL, width = 7, height = 7)
 .rec <- new.env()
@@ -90,4 +92,5 @@ sel <- selmodel(rma(yi, vi, data = hack, method = "ML"), type = "stepfun", steps
 pf_sel <- profile(sel, steps = 5, plot = FALSE, progbar = FALSE)
 out$sel <- list(table = table(pf_sel), panels = panels(pf_sel))
 
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase11/profile_plots.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null")

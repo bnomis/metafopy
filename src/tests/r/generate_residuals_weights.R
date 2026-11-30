@@ -8,6 +8,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "lme4", "Rsolnp"))
 
 num <- function(x) unname(as.vector(x))
 nas <- c("na.omit", "na.exclude", "na.pass", "na.fail")
@@ -69,4 +71,5 @@ o <- rma(yi, vi, mods = ~ablat, data = dat)
 out$partial <- list(resp = num(residuals(o, type = "resp")), pear = num(residuals(o, type = "pea")), rstan = num(residuals(o, type = "rstan")))
 out$partial_error <- tryCatch({ residuals(o, type = "r"); NULL }, error = function(e) conditionMessage(e))
 
+out$meta <- fixture_meta()
 write(toJSON(out, auto_unbox = TRUE, digits = NA, na = "null", null = "null"), "src/tests/reference/phase9/residuals_weights.json")

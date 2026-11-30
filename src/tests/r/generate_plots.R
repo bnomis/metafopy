@@ -14,6 +14,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 options(useFancyQuotes = FALSE)
 pdf(NULL, width = 7, height = 7)
@@ -392,6 +394,6 @@ out$gosh_fd <- run(fplot.gosh.rma(g8, het = "tau", breaks = list("FD", 12), out 
 out$gosh_pairs <- run(fplot.gosh.rma(g8m))
 out$gosh_pairs_opts <- run(fplot.gosh.rma(g8m, het = "H2", out = 2, alpha = 0.4, breaks = 7, adjust = 2, lwd = 1, trim = list(0.02, c(0.1, 0.05), 0), border = "red", hh = 0.5, labels = c("H", "a", "b")))
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), R = R.version.string)
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase2/plots.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase2/plots.json\n")
