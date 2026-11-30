@@ -275,7 +275,7 @@ oracle.
 
 ## Task 7: Location-scale results match the pin
 
-**Status:** todo
+**Status:** in-progress
 **Priority:** high
 **Complexity:** large
 **Spec Reference:** Failure groups (location-scale), Implementation 4
@@ -303,6 +303,17 @@ oracle.
 
 **Notes:**
 
+- **Cause found (2026-11-30):** the fitted `alpha` of `ls_se.bcg_ablat` in `src/tests/reference/phase12/audit3.json` is the same before and after
+  Task 4 (to 1e-10, `ll` identical), but `se_alpha` moved from 2.37001 (the old fixture, which metafopy matches) to 2.37091. `se_alpha` and
+  `vb_alpha` come from `numDeriv::hessian`, a finite-difference Hessian, so they carry the rounding noise of the likelihood. A probe under the
+  pinned library (R 4.6.2, fused multiply-add) fitted `rma(yi, vi, scale = ~ablat, data = dat)` four times, each start moved by at most 1e-7 from
+  the optimum: `se.alpha[1]` was 2.37042, 2.36906, 2.37002 and 2.36954. So R's own value varies by about 6e-4 relative with an input change of
+  1e-9, against the tests' tolerance of 1e-4 (`vcov` 1e-5); no exact value of metafopy's can be inside it. The same noise moves which permuted fits
+  R drops (709 undropped permutations expected, 712 now) and so the permutation p-values (0.72, 0.06 against 0.71, 0.05).
+  Not separately traced: `test_audit4_plots.py::test_vif_mv_table`, which uses the same location-scale Hessian.
+- **Blocked on the operator (2026-11-30):** every Task 7 failure keeps its xfail mark in `src/tests/pinned_oracle_xfails.py`; no code was changed.
+  The decision needed: widen these tests' tolerances to R's Hessian noise (about 1e-3 for `se_alpha` and `vcov`, and one permutation in
+  100 for the p-values), or leave them xfailed.
 - Depends on Task 4
 
 ---
