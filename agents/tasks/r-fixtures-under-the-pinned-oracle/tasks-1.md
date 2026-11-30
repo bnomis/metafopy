@@ -1,0 +1,465 @@
+# Tasks: R fixtures under the pinned oracle
+
+**Spec:** `agents/specs/r-fixtures-under-the-pinned-oracle/spec.md`
+**Created:** 2026-11-30
+**Version:** 1
+
+The review of 2026-11-30 (`agents/specs/r-fixtures-under-the-pinned-oracle/review.md`) approved every item of the spec. The work runs on branch
+`fix/r-fixtures-tolerance`, which already holds the tolerance check (`9c442e9`) and the trial workflow commit `522fe2f` that Task 12 replaces.
+
+The project has no affected-tests tool, so each task names its test files, and the last task runs every test file that reads a fixture. The
+regenerated fixtures break the tests in [Failure groups](../../specs/r-fixtures-under-the-pinned-oracle/spec.md#failure-groups); Task 4 marks each
+of them `xfail(strict=True)` naming the task that fixes it, so every commit on the branch passes, and Tasks 5 to 10 remove the marks. Under
+`claude/rules/metafopy.md`, metafopy's output changes only after the user confirms it where the publication and R disagree: a group task whose fix
+contradicts a case in `src/tests/correctness/` stops for the operator.
+
+A worktree has no `.audit/Rlib`: point `METAFOPY_AUDIT_RLIB` at the main checkout's `.audit/Rlib`, and build `.venv` with
+`uv sync --frozen --group interactive` (never edit `uv.lock`). Run R with `LC_ALL=C.UTF-8`.
+
+---
+
+## Task 1: Starting checks
+
+**Status:** todo
+**Priority:** high
+**Complexity:** small
+**Spec Reference:** Module location, Motivation
+
+**Technical Goal:** Confirm the work has not started and the pinned library is the one the spec measured, so the list does not build on a moved
+oracle.
+
+**Subtasks:**
+
+- [ ] Check the new files do not exist: `ls src/tests/r/common.R bin/regenerate-fixtures.sh src/tests/test_fixture_pins.py` reports each missing;
+      if any exists, stop the task as `blocked` naming it
+- [ ] Check the new R function names are unused: `grep -rnwE 'require_pin|fixture_meta' src/tests/r src/audit/r` finds nothing
+- [ ] Check the library matches the pin: `bin/metafor-audit.sh --steps check-r` passes; if it reports drift, stop as `blocked` with its output
+- [ ] Check the branch holds `9c442e9` and `522fe2f`: `git branch --contains 522fe2f` lists `fix/r-fixtures-tolerance`
+
+**Acceptance Criteria:**
+
+- [ ] Every check above passed, or the task stopped naming the one that did not
+
+**Definition of Done:**
+
+- [ ] No commit (checks only)
+
+**Notes:**
+
+- Key files: `src/audit/data/r-versions.json`, `src/audit/r/setup.R`
+
+---
+
+## Task 2: Record and check the pin in every generator
+
+**Status:** todo
+**Priority:** high
+**Complexity:** large
+**Spec Reference:** API (`require_pin`, `fixture_meta`), Error handling, Implementation 1, Settings (`METAFOPY_FIXTURES_UNPINNED`)
+
+**Technical Goal:** Every fixture records the library that wrote it, and no generator writes under another library.
+
+**Subtasks:**
+
+- [ ] Write `src/tests/r/common.R`: source `src/audit/r/common.R` for `r_identity()`; `require_pin(packages)` reads `src/audit/data/r-versions.json`,
+      compares R's version, `R_fma` and each package's installed version (skipping the names in `METAFOPY_FIXTURES_UNPINNED`), and on any
+      difference calls `stop()` listing each as `<name> <installed>, pin <pinned>` and saying `bin/regenerate-fixtures.sh` runs under the pinned
+      library installed by `src/audit/r/setup.R`; platform is not compared
+- [ ] `fixture_meta(packages)` returns `r_identity()` plus each package's version, plus `unpinned` (a list) when `METAFOPY_FIXTURES_UNPINNED` is set
+- [ ] In every `src/tests/r/export_datasets.R` and `src/tests/r/generate_*.R`: source `src/tests/r/common.R`, call `require_pin()` with the packages
+      it loads before computing anything, and replace its hand-written `meta` with `fixture_meta()` of the same packages; a generator that writes
+      no `meta` today gets one
+- [ ] Remove `elapsed` from `src/tests/r/generate_glmm.R` and any other generator that records it: `grep -rn elapsed src/tests/r` finds no write
+      of it to a fixture
+- [ ] Run one generator under a library that differs (`R_LIBS` pointing at an empty scratch library ahead of the pin, so metafor is missing) and
+      check it stops before writing, naming metafor
+
+**Acceptance Criteria:**
+
+- [ ] `grep -L 'require_pin(' src/tests/r/export_datasets.R src/tests/r/generate_*.R` lists nothing
+- [ ] `generate_audit_snippets.R` keeps its own check and also records `fixture_meta()`
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `Rscript src/tests/r/generate_blup_vif.R` under the pin exits 0 and leaves `git diff --stat src/tests/reference` showing only that file
+      (restore it with `git checkout` before committing; Task 4 regenerates everything)
+
+**Notes:**
+
+- Depends on Task 1
+- Key files: `src/tests/r/*.R`, `src/audit/r/common.R`
+
+---
+
+## Task 3: One script regenerates every fixture
+
+**Status:** todo
+**Priority:** high
+**Complexity:** small
+**Spec Reference:** API (`bin/regenerate-fixtures.sh`), Error handling, Implementation 2, Settings (`METAFOPY_AUDIT_RLIB`)
+
+**Technical Goal:** One command regenerates every fixture under the pin, for the README and the workflow alike.
+
+**Subtasks:**
+
+- [ ] Write `bin/regenerate-fixtures.sh`: library from `METAFOPY_AUDIT_RLIB` (default `.audit/Rlib` at the repository root); exit non-zero naming
+      `src/audit/r/setup.R` when it does not exist; run `export_datasets.R` then every `generate_*.R` in name order, or only the scripts named as
+      arguments, with `LC_ALL=C.UTF-8` and `R_LIBS` set; stop at the first failure; print each script's name and seconds
+- [ ] Replace the regeneration commands in `README.md`'s "Validation against R" section with `bin/regenerate-fixtures.sh` and the pinned library it
+      needs, keeping the `bin/fixture-drift.sh` paragraph
+
+**Acceptance Criteria:**
+
+- [ ] `bin/regenerate-fixtures.sh generate_blup_vif.R` runs that one script; `METAFOPY_AUDIT_RLIB=/nonexistent bin/regenerate-fixtures.sh` exits
+      non-zero naming `setup.R`
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+
+**Notes:**
+
+- Depends on Task 2
+
+---
+
+## Task 4: Regenerate every fixture and check each against the pin
+
+**Status:** todo
+**Priority:** high
+**Complexity:** medium
+**Spec Reference:** Implementation 3, API (`test_every_fixture_was_written_under_the_pin`), Failure groups
+
+**Technical Goal:** Commit every fixture written under the pin, with a test that keeps it so, without leaving a failing test on the branch.
+
+**Subtasks:**
+
+- [ ] Run `bin/regenerate-fixtures.sh` (about 13 minutes on 2026-11-30); it must exit 0
+- [ ] In `bin/fixture-drift.py`, add `meta.R_platform` and `meta.unpinned` to `IGNORED` beside `meta.R` (CI regenerates on Linux, and the weekly run
+      records an unpinned metafor), with a test in `src/tests/test_fixture_drift.py`
+- [ ] Write `src/tests/test_fixture_pins.py`: parametrised over every `*.json` under `src/tests/reference`, checking `meta` records `R`, `R_fma` and
+      `metafor` (and `metadat` where the generator loads it) equal to `src/audit/data/r-versions.json`; a failure names the file, both versions and
+      `bin/regenerate-fixtures.sh`
+- [ ] Run every test file that reads a fixture (`grep -rlE "reference|refutil|plotref|emmcheck" src/tests --include='test_*.py'`) and list the
+      failures; compare them with the spec's Failure groups table. A failure outside the table stops the task as `blocked`, naming it
+- [ ] Mark each failing test `pytest.mark.xfail(strict=True, reason='fixtures regenerated under the pinned oracle; fixed by tasks-1.md Task N')`,
+      with N the group's task below
+
+**Acceptance Criteria:**
+
+- [ ] `pytest src/tests/test_fixture_pins.py` passes
+- [ ] The fixture-reading test run passes, its xfails being exactly the spec's Failure groups
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `pytest src/tests/test_fixture_pins.py src/tests/test_fixture_drift.py` passes
+- [ ] The fixture-reading test run above passes
+
+**Notes:**
+
+- Depends on Task 3
+- Group to task: density curves Task 5, GLMM Task 6, location-scale Task 7, step-function selection Task 8, multivariate Task 9, escalc Task 10
+
+---
+
+## Task 5: Density curves follow R 4.4's density()
+
+**Status:** todo
+**Priority:** high
+**Complexity:** medium
+**Spec Reference:** Failure groups (density curves), Implementation 4
+
+**Technical Goal:** `density_r` gives R 4.6.2's `density()`, so GOSH and permutation plots match R.
+
+**Subtasks:**
+
+- [ ] Confirm the cause: in R under the pin, `density(x)` and `density(x, old.coords = TRUE)` for a GOSH fixture's input differ as the fixtures do,
+      and `density_r` in `src/metafopy/plot/rutils.py` matches the old one
+- [ ] Port R 4.6.2's `density.default` grid (`src/library/stats/R/density.R`, <https://github.com/wch/r-source/blob/trunk/src/library/stats/R/density.R>)
+      into `density_r`, linking it in the docstring
+- [ ] If the permutation-plot failures do not come from `density_r`, trace them separately; a cause outside density stops the task for the operator
+- [ ] Remove the Task 5 xfail marks
+
+**Acceptance Criteria:**
+
+- [ ] The xfails removed in `src/tests/test_plots.py`, `src/tests/test_permutest_ls_plots.py` and `src/tests/test_permutest_vif_plots.py` pass
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `mypy src/metafopy` passes
+- [ ] `pytest src/tests/test_plots.py src/tests/test_permutest_ls_plots.py src/tests/test_permutest_vif_plots.py src/tests/test_fits.py src/tests/test_audit5_plots.py` passes
+      (the test files that use `metafopy.plot.rutils`)
+
+**Notes:**
+
+- Depends on Task 4
+
+---
+
+## Task 6: GLMM fits match the pinned lme4
+
+**Status:** todo
+**Priority:** high
+**Complexity:** large
+**Spec Reference:** Failure groups (GLMM), Implementation 4
+
+**Technical Goal:** metafopy's GLMM results match R under lme4 2.1-0.
+
+**Subtasks:**
+
+- [ ] Find the cause of each failure: compare the regenerated with the committed fixture for `rs_fe` (ML log-likelihood -196 to -127) and the
+      other cases, and check lme4's NEWS between the version the old fixtures used and 2.1-0
+- [ ] Change metafopy to give R's new values; where R's value is unreachable, a package is at fault, or a correctness case in
+      `src/tests/correctness/` disagrees, stop the task for the operator, naming the case and both values
+- [ ] Remove the Task 6 xfail marks
+
+**Acceptance Criteria:**
+
+- [ ] The xfails removed in `src/tests/test_rma_glmm.py`, `src/tests/test_glmm_extras.py`, `src/tests/test_glmm_links.py`,
+      `src/tests/test_emmeans.py` and `src/tests/test_fits.py` pass
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `mypy src/metafopy` passes
+- [ ] `pytest src/tests/test_rma_glmm.py src/tests/test_glmm_extras.py src/tests/test_glmm_links.py src/tests/test_emmeans.py src/tests/test_fits.py`
+      passes, plus the own tests of each module changed
+
+**Notes:**
+
+- Depends on Task 4
+
+---
+
+## Task 7: Location-scale results match the pin
+
+**Status:** todo
+**Priority:** high
+**Complexity:** large
+**Spec Reference:** Failure groups (location-scale), Implementation 4
+
+**Technical Goal:** metafopy's location-scale standard errors, `vcov` and permutation results match R under the pin.
+
+**Subtasks:**
+
+- [ ] Find the cause: which input to `se_alpha` and `vcov` differs between the old and new fixtures, and whether the permutation p-values moved
+      with the fits or with the random draws
+- [ ] Change metafopy to give R's new values, or stop for the operator as in Task 6
+- [ ] Remove the Task 7 xfail marks
+
+**Acceptance Criteria:**
+
+- [ ] The xfails removed in `src/tests/test_audit4_vcov.py`, `src/tests/test_audit3_misc.py`, `src/tests/test_audit4_plots.py` and
+      `src/tests/test_rma_ls.py` pass
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `mypy src/metafopy` passes
+- [ ] `pytest src/tests/test_audit4_vcov.py src/tests/test_audit3_misc.py src/tests/test_audit4_plots.py src/tests/test_rma_ls.py src/tests/test_rma_ls_restarts.py`
+      passes, plus the own tests of each module changed
+
+**Notes:**
+
+- Depends on Task 4
+
+---
+
+## Task 8: Step-function selection matches the pinned Rsolnp
+
+**Status:** todo
+**Priority:** medium
+**Complexity:** medium
+**Spec Reference:** Failure groups (step-function selection), Implementation 4
+
+**Technical Goal:** metafopy's constrained step-function fits match R under Rsolnp 2.0.1.
+
+**Subtasks:**
+
+- [ ] Find the cause of `LRT_tau2` moving from 1.80 to 4.97 in `hack_stepcon_a` and of the vanished solnp warning
+- [ ] Change metafopy to give R's new values, or stop for the operator as in Task 6
+- [ ] Remove the Task 8 xfail marks
+
+**Acceptance Criteria:**
+
+- [ ] The xfails removed in `src/tests/test_stepcon.py` pass
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `mypy src/metafopy` passes
+- [ ] `pytest src/tests/test_stepcon.py src/tests/test_selmodel.py` passes, plus the own tests of each module changed
+
+**Notes:**
+
+- Depends on Task 4
+
+---
+
+## Task 9: Multivariate simulated case matches the pin
+
+**Status:** todo
+**Priority:** medium
+**Complexity:** small
+**Spec Reference:** Failure groups (multivariate), Implementation 4
+
+**Technical Goal:** metafopy's `rma_mv` result for `sim_gen` matches R under the pin.
+
+**Subtasks:**
+
+- [ ] Find why one fitted value (index 37) and the printout of `sim_gen` differ
+- [ ] Change metafopy to give R's new values, or stop for the operator as in Task 6
+- [ ] Remove the Task 9 xfail marks
+
+**Acceptance Criteria:**
+
+- [ ] The xfails removed in `src/tests/test_rma_mv.py` pass
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `mypy src/metafopy` passes
+- [ ] `pytest src/tests/test_rma_mv.py` passes, plus the own tests of each module changed
+
+**Notes:**
+
+- Depends on Task 4
+
+---
+
+## Task 10: Tetrachoric correlation matches the pinned mvtnorm
+
+**Status:** todo
+**Priority:** medium
+**Complexity:** small
+**Spec Reference:** Failure groups (escalc), Implementation 4
+
+**Technical Goal:** metafopy's `escalc` `RTET` case matches R under mvtnorm 1.4-2, including R's warning that the sampling variance cannot be
+estimated.
+
+**Subtasks:**
+
+- [ ] Find why R now warns and gives a different variance for `tet_RTET`
+- [ ] Change metafopy to give R's new values and warning, or stop for the operator as in Task 6
+- [ ] Remove the Task 10 xfail mark
+
+**Acceptance Criteria:**
+
+- [ ] The xfail removed in `src/tests/test_escalc_parity.py` passes
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `mypy src/metafopy` passes
+- [ ] `pytest src/tests/test_escalc_parity.py` passes, plus the own tests of each module changed
+
+**Notes:**
+
+- Depends on Task 4
+
+---
+
+## Task 11: Install only the generators' packages from the pin
+
+**Status:** todo
+**Priority:** medium
+**Complexity:** small
+**Spec Reference:** Module location (`setup.R`), Weekly workflow
+
+**Technical Goal:** CI installs the pinned versions of only the packages the generators load, and their dependencies, not the audit's whole library.
+
+**Subtasks:**
+
+- [ ] Give `src/audit/r/setup.R` an optional third argument: a comma-separated package list; with it, install those packages and their recursive
+      `Depends`, `Imports` and `LinkingTo` (from `tools::package_dependencies` on the CRAN index), each at its pinned version, in the pin's order
+- [ ] Write the generators' package list where the workflow reads it (`src/tests/r/packages.txt`, one name per line), and a test in
+      `src/tests/test_fixture_pins.py` that it holds every package a generator passes to `require_pin()`
+- [ ] Update `setup.R`'s header comment and the "Setting up R" section of `src/audit/README.md`
+
+**Acceptance Criteria:**
+
+- [ ] Without the argument, `setup.R` behaves as before (installs nothing on this machine's library)
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `pytest src/tests/test_fixture_pins.py` passes
+
+**Notes:**
+
+- Depends on Task 2
+
+---
+
+## Task 12: Weekly workflow under the pin
+
+**Status:** todo
+**Priority:** high
+**Complexity:** medium
+**Spec Reference:** Weekly workflow, Comparison, Settings (`metafor_version`)
+
+**Technical Goal:** The R fixtures workflow regenerates every fixture under the pin on arm64 and fails only on a real change.
+
+**Subtasks:**
+
+- [ ] Rewrite `.github/workflows/r-fixtures.yml` (replacing trial `522fe2f`'s change): `runs-on: ubuntu-24.04-arm`; `r-lib/actions/setup-r@v2` with
+      `r-version` from `src/audit/data/r-versions.json`; `actions/cache@v6.1.0` on the library directory keyed on that file's hash; `setup.R` with
+      `src/tests/r/packages.txt`; on the schedule (empty `metafor_version`) install the newest CRAN metafor and set `METAFOPY_FIXTURES_UNPINNED=metafor`;
+      then `bin/regenerate-fixtures.sh` and `python3 bin/fixture-drift.py src/tests/reference src/metafopy/datasets/data`
+- [ ] Push the branch and start a manual run: `gh workflow run r-fixtures.yml --ref fix/r-fixtures-tolerance`; wait for it
+- [ ] If it fails only on the near-zero hat-matrix element or the colour step, add to `bin/fixture-drift.py` an absolute tolerance scaled by the
+      array's largest magnitude, or a one-step-per-channel tolerance for `#RRGGBB` strings, only for what appeared, each with a test in
+      `src/tests/test_fixture_drift.py` that a larger change still fails; push and rerun. Any other failure stops the task for the operator, with
+      the run's drift lines
+
+**Acceptance Criteria:**
+
+- [ ] A manual run on `fix/r-fixtures-tolerance` passes
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `pytest src/tests/test_fixture_drift.py` passes
+- [ ] `gh run view <run id> --json conclusion` reports `success`
+
+**Notes:**
+
+- Depends on Tasks 4 and 11
+
+---
+
+## Task 13: Dockerfile, full check and closing
+
+**Status:** todo
+**Priority:** medium
+**Complexity:** small
+**Spec Reference:** Implementation 6, External dependencies
+
+**Technical Goal:** The pinned image matches the pin, the whole branch passes, and the spec is marked implemented.
+
+**Subtasks:**
+
+- [ ] Rebase `src/tests/r/Dockerfile` on `rocker/r-ver:4.6.2`, installing the pin with `src/audit/r/setup.R` and `src/tests/r/packages.txt`; update
+      its header comment and the README's Docker commands to `bin/regenerate-fixtures.sh`
+- [ ] Check no xfail naming this task list remains: `grep -rn 'pinned oracle; fixed by tasks-1.md' src/tests` finds nothing
+- [ ] Run every test file that reads a fixture, as in Task 4, and the test files of every module Tasks 5 to 10 changed
+- [ ] Set the spec's `**Status:**` to `implemented`, and update its entry in `agents/specs/index.md`
+
+**Acceptance Criteria:**
+
+- [ ] `docker build -t metafopy-r src/tests/r` succeeds, where Docker is available (otherwise say so in the commit)
+
+**Definition of Done:**
+
+- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [ ] `pre-commit run --all-files` passes
+- [ ] `pre-commit run auditme-all --hook-stage manual --all-files` passes
+- [ ] `mypy src/metafopy` passes
+- [ ] The test run above passes
+
+**Notes:**
+
+- Depends on Tasks 5 to 12
