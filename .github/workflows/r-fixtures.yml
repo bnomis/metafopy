@@ -47,5 +47,8 @@ jobs:
       - run: Rscript src/tests/r/generate_diagnostics.R
       - run: Rscript src/tests/r/generate_bias.R
       - run: Rscript src/tests/r/generate_plots.R
+      # the same metafor release gives slightly different numbers on another platform or R version, so compare under the tests' tolerance, not exactly
       - name: Fail on fixture drift
-        run: git diff --stat --exit-code -- src/tests/reference src/metafopy/datasets/data
+        run: |
+          git diff --stat -- src/tests/reference src/metafopy/datasets/data
+          python3 bin/fixture-drift.py src/tests/reference src/metafopy/datasets/data

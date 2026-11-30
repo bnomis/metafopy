@@ -59,6 +59,16 @@ LC_ALL=C.UTF-8 Rscript src/tests/r/export_datasets.R     # refresh bundled datas
 LC_ALL=C.UTF-8 Rscript src/tests/r/generate_fixtures.R   # refresh src/tests/reference/*.json
 ```
 
+The same metafor release gives slightly different numbers on another platform or R version, so `git diff` shows changes after any regeneration. To
+see whether any is larger than the tolerance the tests compare against the fixtures with, run:
+
+```bash
+bin/fixture-drift.sh src/tests/reference src/metafopy/datasets/data
+```
+
+It exits non-zero on a structural change, a changed metafor or metadat version, or a number outside that tolerance. The weekly R fixtures workflow
+(`.github/workflows/r-fixtures.yml`) runs the same check against the latest CRAN metafor.
+
 or reproducibly with the pinned image in `src/tests/r/Dockerfile`:
 
 ```bash
