@@ -24,7 +24,7 @@ Found on 2026-11-30 while fixing the failed run 46366811017 of `.github/workflow
 - The audit's oracle has been pinned since 2026-11-03 ([R oracle pin](../r-oracle-pin/spec.md)): R 4.6.2 for aarch64 with fused multiply-add and
   every package version in `src/audit/data/r-versions.json` (metafor 5.2-1, metadat 1.6-0, gsl 2.1-9, mvtnorm 1.4-2, lme4 2.1-0, Rsolnp 2.0.1, ...),
   installed into `.audit/Rlib` by `src/audit/r/setup.R`.
-- Regenerating every fixture under that pin on the development Mac (2026-11-30; every generator succeeded, about 13 minutes in all, 5 of them
+- Regenerating every fixture under that pin on the development Mac (2026-11-30; every generator but `generate_audit4_numerics.R` succeeded - corrected 2026-11-30, see tasks-1.md Task 4 - about 13 minutes in all, 5 of them
   `generate_moura.R`) changed 83 files beyond the tolerance. The test files that read a changed fixture then gave 49 failures in 8,308 tests; all
   49 pass on the committed fixtures. They fall into the groups in [Failure groups](#failure-groups).
 - A trial run of the workflow on R 4.3.3 for arm64 (`522fe2f`) matched the GOSH densities and dbinom strings but not the escalc cases: the newest

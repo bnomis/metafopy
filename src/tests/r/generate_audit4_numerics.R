@@ -15,18 +15,32 @@ require_pin(c("metafor", "metadat", "jsonlite", "numDeriv"))
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 out <- list()
 
-### rma.mv(struct = "GEN"): R's default run stops at logLik -31.47369 (tau2 = 0.2056, 1.3e-8, rho = -0.8045) on a ridge that continues to rho = -1;
-### started near the ridge's end R reaches -30.98466 (tau2 = 3801.59, 9.6e-4)
+### rma.mv(struct = "GEN"): the likelihood has a flat ridge that continues to rho = -1. Started near the ridge's end R reaches -30.98466 (tau2 =
+### 3801.59, 9.6e-4) with year as moderator and -31.86847 without. R's default run stops somewhere on the ridge, which depends on R's version: R 4.3.3
+### stopped at -31.47369 with year as moderator; under the pin (R 4.6.2) nlminb does not converge there and rma.mv() stops with an error. A default
+### run that errors is recorded as its message, with its log-likelihood and estimates null.
 kon <- dat.konstantopoulos2011
-gen_default <- rma.mv(yi, vi, mods = ~year, random = ~year | district, struct = "GEN", data = kon)
+fit_or_error <- function(expr) tryCatch(expr, error = function(e) conditionMessage(e))
+default_fields <- function(r, prefix) {
+  if (is.character(r)) {
+    return(setNames(list(NULL, r), paste0(prefix, c("_ll", "_error"))))
+  }
+  setNames(list(as.numeric(logLik(r)), NULL), paste0(prefix, c("_ll", "_error")))
+}
+gen_default <- fit_or_error(rma.mv(yi, vi, mods = ~year, random = ~year | district, struct = "GEN", data = kon))
 gen_hot <- rma.mv(yi, vi, mods = ~year, random = ~year | district, struct = "GEN", data = kon, control = list(tau2.init = c(3801.59, 9.63e-4), rho.init = -0.9999))
-gen_nomods <- rma.mv(yi, vi, random = ~year | district, struct = "GEN", data = kon)
+gen_nomods <- fit_or_error(rma.mv(yi, vi, random = ~year | district, struct = "GEN", data = kon))
 gen_nomods_hot <- rma.mv(yi, vi, random = ~year | district, struct = "GEN", data = kon, control = list(tau2.init = c(3131.85, 7.94e-4), rho.init = -0.9999))
-out$gen <- list(
-  kon = lapply(kon[c("district", "school", "study", "yi", "vi", "year")], num),
-  default_ll = as.numeric(logLik(gen_default)), default_tau2 = num(gen_default$tau2), default_rho = num(gen_default$rho),
-  hot_ll = as.numeric(logLik(gen_hot)), hot_tau2 = num(gen_hot$tau2), hot_rho = num(gen_hot$rho), hot_beta = num(gen_hot$beta),
-  nomods_default_ll = as.numeric(logLik(gen_nomods)), nomods_hot_ll = as.numeric(logLik(gen_nomods_hot))
+out$gen <- c(
+  list(kon = lapply(kon[c("district", "school", "study", "yi", "vi", "year")], num)),
+  default_fields(gen_default, "default"),
+  list(
+    default_tau2 = if (is.character(gen_default)) NULL else num(gen_default$tau2),
+    default_rho = if (is.character(gen_default)) NULL else num(gen_default$rho),
+    hot_ll = as.numeric(logLik(gen_hot)), hot_tau2 = num(gen_hot$tau2), hot_rho = num(gen_hot$rho), hot_beta = num(gen_hot$beta),
+    nomods_hot_ll = as.numeric(logLik(gen_nomods_hot))
+  ),
+  default_fields(gen_nomods, "nomods_default")
 )
 
 ### permutest() of a location-scale fit

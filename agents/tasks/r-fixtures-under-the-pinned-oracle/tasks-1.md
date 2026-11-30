@@ -126,7 +126,7 @@ oracle.
 
 ## Task 4: Regenerate every fixture and check each against the pin
 
-**Status:** todo
+**Status:** done
 **Priority:** high
 **Complexity:** medium
 **Spec Reference:** Implementation 3, API (`test_every_fixture_was_written_under_the_pin`), Failure groups
@@ -135,30 +135,50 @@ oracle.
 
 **Subtasks:**
 
-- [ ] Run `bin/regenerate-fixtures.sh` (about 13 minutes on 2026-11-30); it must exit 0
-- [ ] In `bin/fixture-drift.py`, add `meta.R_platform` and `meta.unpinned` to `IGNORED` beside `meta.R` (CI regenerates on Linux, and the weekly run
+- [x] Run `bin/regenerate-fixtures.sh` (about 13 minutes on 2026-11-30); it must exit 0
+- [x] In `bin/fixture-drift.py`, add `meta.R_platform` and `meta.unpinned` to `IGNORED` beside `meta.R` (CI regenerates on Linux, and the weekly run
       records an unpinned metafor), with a test in `src/tests/test_fixture_drift.py`
-- [ ] Write `src/tests/test_fixture_pins.py`: parametrised over every `*.json` under `src/tests/reference`, checking `meta` records `R`, `R_fma` and
+- [x] Write `src/tests/test_fixture_pins.py`: parametrised over every `*.json` under `src/tests/reference`, checking `meta` records `R`, `R_fma` and
       `metafor` (and `metadat` where the generator loads it) equal to `src/audit/data/r-versions.json`; a failure names the file, both versions and
       `bin/regenerate-fixtures.sh`
-- [ ] Run every test file that reads a fixture (`grep -rlE "reference|refutil|plotref|emmcheck" src/tests --include='test_*.py'`) and list the
+- [x] Run every test file that reads a fixture (`grep -rlE "reference|refutil|plotref|emmcheck" src/tests --include='test_*.py'`) and list the
       failures; compare them with the spec's Failure groups table. A failure outside the table stops the task as `blocked`, naming it
-- [ ] Mark each failing test `pytest.mark.xfail(strict=True, reason='fixtures regenerated under the pinned oracle; fixed by tasks-1.md Task N')`,
+- [x] Mark each failing test `pytest.mark.xfail(strict=True, reason='fixtures regenerated under the pinned oracle; fixed by tasks-1.md Task N')`,
       with N the group's task below
 
 **Acceptance Criteria:**
 
-- [ ] `pytest src/tests/test_fixture_pins.py` passes
-- [ ] The fixture-reading test run passes, its xfails being exactly the spec's Failure groups
+- [x] `pytest src/tests/test_fixture_pins.py` passes
+- [x] The fixture-reading test run passes, its xfails being exactly the spec's Failure groups
 
 **Definition of Done:**
 
-- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
-- [ ] `pytest src/tests/test_fixture_pins.py src/tests/test_fixture_drift.py` passes
-- [ ] The fixture-reading test run above passes
+- [x] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [x] `pytest src/tests/test_fixture_pins.py src/tests/test_fixture_drift.py` passes
+- [x] The fixture-reading test run above passes
 
 **Notes:**
 
+- **Blocked (2026-11-30):** `bin/regenerate-fixtures.sh` stops at `generate_audit4_numerics.R`: `rma.mv(yi, vi, mods = ~year, random = ~year | district,
+  struct = "GEN", data = dat.konstantopoulos2011)` now errors under the pin ("Optimizer (nlminb) did not achieve convergence (convergence = 1)"), where
+  the committed fixture recorded a silent stop at logLik -31.47369. This failure is not in the spec's Failure groups table. Every other generator
+  exits 0. The generator's `gen_default` (and probably `gen_nomods`) fit needs a decision from the operator: record the error as the new oracle value,
+  or change the generator. The regenerated fixtures, the `IGNORED` change in `bin/fixture-drift.py` with its test, and `src/tests/test_fixture_pins.py` are
+  uncommitted in the worktree.
+- **Unblocked (2026-11-30, decided by Claude at the operator's request "unblock task 4", not yet reviewed):** record R's error as the oracle value.
+  `src/tests/test_audit4_numerics.py` uses R's default stop only as a lower bound (`ll >= default_ll`); its oracle is the ridge's end, which R
+  reaches from the hot starts, and under the pin those give the committed values unchanged (-30.98466 with `year`, -31.86847 without). So
+  `generate_audit4_numerics.R` now records a default run that errors as `default_error` (`nomods_default_error`) with `default_ll`,
+  `default_tau2` and `default_rho` null, and the test applies the lower bound only when R gave a value. Under the pin the `year` default errors
+  and the no-moderator default stops at -32.20459. No metafopy code changes. Checked: the generator exits 0 under the pin and
+  `pytest src/tests/test_audit4_numerics.py` passes (6 tests). The rewrite of `src/metafopy/datasets/data/dat.mccurdy2020.csv` is R 4.6.2 writing
+  two values with one digit fewer (a change of about 1e-18), so it belongs in this task's commit.
+- The spec's measurement that every generator succeeded under the pin on 2026-11-30 was wrong for `generate_audit4_numerics.R` (the measuring
+  script reported the exit status of `basename`, not of `Rscript`); no other generator failed.
+- The xfail marks live in one table, `src/tests/pinned_oracle_xfails.py` (test id -> task number), applied by a hook in `src/tests/conftest.py`; each
+  of Tasks 5 to 10 deletes its own entries. The 49 failures matched the spec's Failure groups table exactly.
+- `test_fixture_pins.py` requires `R` and `R_fma` of every fixture, and `metafor` / `metadat` where the fixture records them
+  (`formula_names.json` is written by a generator that loads neither). `bin/fixture-drift.py` now also ignores the ignored keys when comparing key sets.
 - Depends on Task 3
 - Group to task: density curves Task 5, GLMM Task 6, location-scale Task 7, step-function selection Task 8, multivariate Task 9, escalc Task 10
 

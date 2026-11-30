@@ -7,7 +7,8 @@ one that generated them. This check reads each changed JSON file and its `HEAD` 
 number differs by more than the tolerance the tests compare against the fixtures with (`src/tests/refutil.py`): drift below it cannot change a test
 result. Any other changed file fails as an exact difference.
 
-The R version a file records (`meta.R`) is provenance, not a result, and is not compared; the metafor and metadat versions are.
+The R version (`meta.R`), the platform (`meta.R_platform`) and the list of unpinned packages (`meta.unpinned`) a file records are provenance, not
+results, and are not compared (CI regenerates on Linux, and the weekly run records an unpinned metafor); the metafor and metadat versions are.
 
 It uses the standard library only, so it runs where only R is installed: `python3 bin/fixture-drift.py src/tests/reference src/metafopy/datasets/data`.
 """
@@ -25,7 +26,7 @@ RTOL = 1e-8
 ATOL = 1e-12
 
 # keys, from the top of a fixture file, that record provenance rather than results
-IGNORED = frozenset({'meta.R'})
+IGNORED = frozenset({'meta.R', 'meta.R_platform', 'meta.unpinned'})
 
 
 def changed_files(paths: list[str]) -> list[str]:
@@ -65,11 +66,14 @@ class Comparison:
         if is_number(old) and is_number(new):
             self.number(float(old), float(new), where)
         elif isinstance(old, dict) and isinstance(new, dict):
-            if old.keys() != new.keys():
-                self.problems.append(f'{where}: keys differ: removed {sorted(old.keys() - new.keys())}, added {sorted(new.keys() - old.keys())}')
+            prefix = f'{key}.' if key else ''
+            removed = {name for name in old.keys() - new.keys() if f'{prefix}{name}' not in IGNORED}
+            added = {name for name in new.keys() - old.keys() if f'{prefix}{name}' not in IGNORED}
+            if removed or added:
+                self.problems.append(f'{where}: keys differ: removed {sorted(removed)}, added {sorted(added)}')
                 return
-            for name in old:
-                self.walk(old[name], new[name], file, f'{key}.{name}' if key else name)
+            for name in old.keys() & new.keys():
+                self.walk(old[name], new[name], file, f'{prefix}{name}')
         elif isinstance(old, list) and isinstance(new, list):
             if len(old) != len(new):
                 self.problems.append(f'{where}: length {len(old)} -> {len(new)}')

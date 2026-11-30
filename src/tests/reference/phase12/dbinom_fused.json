@@ -316,9 +316,12 @@
     "print": "\nModel fits attempted: 100\nModel fits succeeded: 100\n\n            mean     min      q1  median      q3      max \nk         6.4900  2.0000  5.0000  6.0000  8.0000  11.0000 \nQE       60.9187  3.1879 24.9630 49.3130 86.6667 149.4893 \nI2       84.9603  0.0034 82.7117 88.5402 92.7155  96.7604 \nH2       10.3492  1.0000  5.7843  8.7262 13.7280  30.8678 \ntau2      0.3130  0.0000  0.2429  0.3172  0.3911   1.1385 \n                                                          \ntau       0.5455  0.0024  0.4929  0.5632  0.6254   1.0670 \nestimate -0.7467 -1.4067 -0.8230 -0.7472 -0.6230  -0.3594 \n"
   },
   "meta": {
-    "metafor": "5.2.1",
-    "R": "R version 4.6.2 (2026-10-29)",
-    "platform": "aarch64-apple-darwin27.0.0",
+    "R": "4.6.2",
+    "R_platform": "aarch64-apple-darwin27.0.0",
+    "R_fma": "fused",
+    "metafor": "5.2-1",
+    "metadat": "1.6-0",
+    "jsonlite": "2.0.0",
     "probe": "0x1.1dffffffffffep-5"
   }
 }

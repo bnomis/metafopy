@@ -39,7 +39,11 @@
     "outcome": ["AL", "AL", "AL", "PD", "PD", "PD", "AL", "AL", "AL", "PD", "PD", "PD", "AL", "AL", "AL", "PD", "PD", "PD", "AL", "AL", "AL", "PD", "PD", "PD"]
   },
   "meta": {
-    "R": "R version 4.6.2 (2026-10-29)",
-    "metafor": "5.2.1"
+    "R": "4.6.2",
+    "R_platform": "aarch64-apple-darwin27.0.0",
+    "R_fma": "fused",
+    "metafor": "5.2-1",
+    "metadat": "1.6-0",
+    "jsonlite": "2.0.0"
   }
 }

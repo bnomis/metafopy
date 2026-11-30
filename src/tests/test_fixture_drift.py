@@ -44,6 +44,14 @@ def test_platform_noise_and_r_version_are_not_drift() -> None:
     assert compare(new) == []
 
 
+def test_platform_and_unpinned_records_are_not_drift() -> None:
+    new = {
+        'fits': OLD['fits'],
+        'meta': {'R': OLD['meta']['R'], 'R_platform': 'aarch64-unknown-linux-gnu', 'unpinned': {'metafor': '5.2.1'}, 'metafor': '5.2.1'},
+    }
+    assert compare(new) == []
+
+
 @pytest.mark.parametrize(
     ('new', 'expected'),
     [
