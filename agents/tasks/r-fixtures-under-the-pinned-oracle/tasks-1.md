@@ -20,7 +20,7 @@ A worktree has no `.audit/Rlib`: point `METAFOPY_AUDIT_RLIB` at the main checkou
 
 ## Task 1: Starting checks
 
-**Status:** todo
+**Status:** done
 **Priority:** high
 **Complexity:** small
 **Spec Reference:** Module location, Motivation
@@ -30,19 +30,19 @@ oracle.
 
 **Subtasks:**
 
-- [ ] Check the new files do not exist: `ls src/tests/r/common.R bin/regenerate-fixtures.sh src/tests/test_fixture_pins.py` reports each missing;
+- [x] Check the new files do not exist: `ls src/tests/r/common.R bin/regenerate-fixtures.sh src/tests/test_fixture_pins.py` reports each missing;
       if any exists, stop the task as `blocked` naming it
-- [ ] Check the new R function names are unused: `grep -rnwE 'require_pin|fixture_meta' src/tests/r src/audit/r` finds nothing
-- [ ] Check the library matches the pin: `bin/metafor-audit.sh --steps check-r` passes; if it reports drift, stop as `blocked` with its output
-- [ ] Check the branch holds `9c442e9` and `522fe2f`: `git branch --contains 522fe2f` lists `fix/r-fixtures-tolerance`
+- [x] Check the new R function names are unused: `grep -rnwE 'require_pin|fixture_meta' src/tests/r src/audit/r` finds nothing
+- [x] Check the library matches the pin: `bin/metafor-audit.sh --steps check-r` passes; if it reports drift, stop as `blocked` with its output
+- [x] Check the branch holds `9c442e9` and `522fe2f`: `git branch --contains 522fe2f` lists `fix/r-fixtures-tolerance`
 
 **Acceptance Criteria:**
 
-- [ ] Every check above passed, or the task stopped naming the one that did not
+- [x] Every check above passed, or the task stopped naming the one that did not
 
 **Definition of Done:**
 
-- [ ] No commit (checks only)
+- [x] No commit (checks only)
 
 **Notes:**
 
