@@ -583,7 +583,7 @@ estimated.
 
 ## Task 13: Dockerfile, full check and closing
 
-**Status:** todo
+**Status:** done
 **Priority:** medium
 **Complexity:** small
 **Spec Reference:** Implementation 6, External dependencies
@@ -592,23 +592,23 @@ estimated.
 
 **Subtasks:**
 
-- [ ] Rebase `src/tests/r/Dockerfile` on `rocker/r-ver:4.6.2`, installing the pin with `src/audit/r/setup.R` and `src/tests/r/packages.txt`; update
+- [x] Rebase `src/tests/r/Dockerfile` on `rocker/r-ver:4.6.2`, installing the pin with `src/audit/r/setup.R` and `src/tests/r/packages.txt`; update
       its header comment and the README's Docker commands to `bin/regenerate-fixtures.sh`
-- [ ] Check no xfail naming this task list remains: `grep -rn 'pinned oracle; fixed by tasks-1.md' src/tests` finds nothing
-- [ ] Run every test file that reads a fixture, as in Task 4, and the test files of every module Tasks 5 to 10 changed
-- [ ] Set the spec's `**Status:**` to `implemented`, and update its entry in `agents/specs/index.md`
+- [x] Check no xfail naming this task list remains: `grep -rn 'pinned oracle; fixed by tasks-1.md' src/tests` finds nothing
+- [x] Run every test file that reads a fixture, as in Task 4, and the test files of every module Tasks 5 to 10 changed
+- [x] Set the spec's `**Status:**` to `implemented`, and update its entry in `agents/specs/index.md`
 
 **Acceptance Criteria:**
 
-- [ ] `docker build -t metafopy-r src/tests/r` succeeds, where Docker is available (otherwise say so in the commit)
+- [x] `docker build -t metafopy-r -f src/tests/r/Dockerfile .` succeeds, where Docker is available (otherwise say so in the commit; the build context is the repository root because the image copies `src/audit/`; the Docker daemon was not running on 2026-12-01, so the build was not run)
 
 **Definition of Done:**
 
-- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
-- [ ] `pre-commit run --all-files` passes
-- [ ] `pre-commit run auditme-all --hook-stage manual --all-files` passes
-- [ ] `mypy src/metafopy` passes
-- [ ] The test run above passes
+- [x] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [x] `pre-commit run --all-files` passes
+- [x] `pre-commit run auditme-all --hook-stage manual --all-files` passes
+- [x] `mypy src/metafopy` passes
+- [x] The test run above passes
 
 **Notes:**
 

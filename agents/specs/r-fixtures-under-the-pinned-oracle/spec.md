@@ -1,7 +1,7 @@
 # R fixtures under the pinned oracle
 
 **Version:** 1.0
-**Status:** proposed
+**Status:** implemented
 **Date:** 2026-11-30
 **Review page:** https://claude.ai/artifact/1TZy2q915we6B2EfKmQWY8
 

@@ -76,8 +76,8 @@ It exits non-zero on a structural change, a changed metafor or metadat version, 
 or reproducibly with the pinned image in `src/tests/r/Dockerfile`:
 
 ```bash
-docker build -t metafopy-r src/tests/r
-docker run --rm -v "$PWD":/work -w /work metafopy-r Rscript src/tests/r/generate_fixtures.R
+docker build -t metafopy-r -f src/tests/r/Dockerfile .
+docker run --rm -v "$PWD":/work -w /work metafopy-r bin/regenerate-fixtures.sh
 ```
 
 ## License
