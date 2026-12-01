@@ -37,7 +37,12 @@ jobs:
         with:
           r-version: ${{ steps.pin.outputs.r_version }}
       - name: Install system libraries
-        run: brew install gsl pkg-config harfbuzz fribidi freetype libpng libtiff jpeg-turbo
+        run: |
+          brew install gsl pkg-config harfbuzz fribidi freetype libpng libtiff jpeg-turbo gettext
+          # data.table includes libintl.h, which Homebrew's gettext keeps outside the compiler's default search path
+          prefix=$(brew --prefix gettext)
+          printf 'CPPFLAGS += -I%s/include\nLDFLAGS += -L%s/lib -lintl\n' "$prefix" "$prefix" > "$RUNNER_TEMP/Makevars"
+          echo "R_MAKEVARS_USER=$RUNNER_TEMP/Makevars" >> "$GITHUB_ENV"
       - name: Restore the R library
         id: rlib
         uses: actions/cache/restore@v6.1.0
