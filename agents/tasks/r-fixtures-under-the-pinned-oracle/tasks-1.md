@@ -468,7 +468,7 @@ estimated.
 
 ## Task 12: Weekly workflow under the pin
 
-**Status:** todo
+**Status:** in-progress
 **Priority:** high
 **Complexity:** medium
 **Spec Reference:** Weekly workflow, Comparison, Settings (`metafor_version`)

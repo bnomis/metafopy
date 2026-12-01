@@ -109,7 +109,7 @@ array's largest magnitude, and a `#RRGGBB` colour may differ by one in each chan
 
 ### Weekly workflow
 
-- Runner: arm64 macOS, the pin's platform (amended 2026-12-01, tasks-1.md Task 12: on `ubuntu-24.04-arm` the same pinned library drifted from the
+- Runner: `macos-26` (arm64 macOS, the newest label), the pin's platform (amended 2026-12-01, tasks-1.md Task 12: on `ubuntu-24.04-arm` the same pinned library drifted from the
   macOS fixtures in optimiser-driven results and printouts); R from `r-lib/actions/setup-r` at the pin's
   version.
 - The library is installed with `setup.R` from the pin, restricted to the packages the generators load and their dependencies, and cached by

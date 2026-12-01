@@ -21,9 +21,10 @@ permissions:
 
 jobs:
   regenerate:
-    # the pin records R's version and that R used fused multiply-add: dbinom()'s last bit differs between arm64 (fused) and x86_64, and R's
-    # density() changed in 4.4.0, so another R version or architecture changes results that no package release changed
-    runs-on: ubuntu-24.04-arm
+    # the pin records R's version, platform and that R used fused multiply-add: dbinom()'s last bit differs between arm64 (fused) and x86_64, R's
+    # density() changed in 4.4.0, and optimiser-driven results differ at 1e-6 to 1e-3 between macOS and Linux arm64, so another R version or
+    # platform changes results that no package release changed. macos-26 is the newest arm64 macOS label (R_platform in the pin is macOS arm64)
+    runs-on: macos-26
     env:
       METAFOPY_AUDIT_RLIB: ${{ github.workspace }}/.audit/Rlib
     steps:
@@ -35,9 +36,8 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: ${{ steps.pin.outputs.r_version }}
-          use-public-rspm: true
       - name: Install system libraries
-        run: sudo apt-get update && sudo apt-get install -y libgsl-dev libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
+        run: brew install gsl pkg-config harfbuzz fribidi freetype libpng libtiff jpeg-turbo
       - name: Restore the R library
         id: rlib
         uses: actions/cache/restore@v6.1.0
