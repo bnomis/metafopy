@@ -13,7 +13,7 @@ suppressPackageStartupMessages({
   library(jsonlite)
 })
 source("src/tests/r/common.R")
-require_pin(c("metafor", "metadat", "jsonlite", "mvtnorm"))
+require_pin(c("metafor", "metadat", "jsonlite", "mvtnorm", "gsl"))
 
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 
