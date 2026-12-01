@@ -34,13 +34,25 @@ installed_version <- function(package) {
   if (requireNamespace(package, quietly = TRUE)) utils::packageDescription(package)$Version else "not installed"
 }
 
-# Stops unless R's version, its fused multiply-add probe and the version of each of `packages` equal the pin, naming every difference. The platform
-# is not compared: CI regenerates on Linux.
+# The BLAS this R calls, as a path: extSoftVersion() names it, and sessionInfo() does where that is empty.
+blas_path <- function() {
+  path <- unname(extSoftVersion()["BLAS"])
+  if (is.na(path) || !nzchar(path)) path <- sessionInfo()$BLAS
+  if (is.null(path) || length(path) == 0L || is.na(path)) "" else as.character(path)
+}
+
+# The basename of the BLAS library, recorded in a fixture's `meta` as `R_blas`.
+blas_name <- function() basename(blas_path())
+
+# Stops unless R uses its own reference BLAS (libRblas), whatever the pin: an optimised BLAS (OpenBLAS, Accelerate) sums in another order and moves
+# optimiser-driven results by 1e-6 to 1e-3, so fixtures from one BLAS cannot be compared with fixtures from another. Also stops unless R's version,
+# its fused multiply-add probe and the version of each of `packages` equal the pin, naming every difference. The platform is not compared.
 require_pin <- function(packages) {
   pin <- pinned_versions()
   identity <- audit_common$r_identity()
   skip <- unpinned_packages()
   problems <- character()
+  if (!startsWith(blas_name(), "libRblas")) problems <- c(problems, sprintf("BLAS %s, the oracle uses R's reference BLAS (libRblas)", blas_path()))
   for (name in c("R", "R_fma")) {
     if (!identical(identity[[name]], pin[[name]])) problems <- c(problems, sprintf("%s %s, pin %s", name, identity[[name]], pin[[name]]))
   }
@@ -58,10 +70,11 @@ require_pin <- function(packages) {
   invisible(NULL)
 }
 
-# list(R, R_platform, R_fma, <package> = <version> for each package given to require_pin()) for a fixture's `meta`, plus `unpinned` (a list of the
+# list(R, R_platform, R_fma, R_blas, <package> = <version> for each package given to require_pin()) for a fixture's `meta`, plus `unpinned` (a list of the
 # packages that were not compared) when METAFOPY_FIXTURES_UNPINNED is set.
 fixture_meta <- function(packages = fixture_packages) {
   meta <- audit_common$r_identity()
+  meta$R_blas <- blas_name()
   for (package in packages) meta[[package]] <- installed_version(package)
   skip <- unpinned_packages()
   if (length(skip) > 0L) meta$unpinned <- as.list(skip)

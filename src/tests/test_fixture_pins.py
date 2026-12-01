@@ -12,6 +12,8 @@ PIN = json.loads((pathlib.Path(__file__).resolve().parents[1] / 'audit' / 'data'
 
 # what every fixture's `meta` records, and must equal in the pin
 ALWAYS = ('R', 'R_fma')
+# the BLAS every fixture's `meta` records as `R_blas` must start with
+REFERENCE_BLAS = 'libRblas'
 # recorded only where the generator loads the package
 WHEN_RECORDED = ('metadat', 'metafor')
 
@@ -27,7 +29,11 @@ def meta_of(path: pathlib.Path) -> dict[str, typing.Any] | None:
 
 def differences(meta: dict[str, typing.Any]) -> list[str]:
     names = [*ALWAYS, *(name for name in WHEN_RECORDED if name in meta)]
-    return [f'{name} {meta.get(name)!r}, pin {PIN[name]!r}' for name in names if meta.get(name) != PIN[name]]
+    problems = [f'{name} {meta.get(name)!r}, pin {PIN[name]!r}' for name in names if meta.get(name) != PIN[name]]
+    blas = meta.get('R_blas')
+    if not (isinstance(blas, str) and blas.startswith(REFERENCE_BLAS)):
+        problems.append(f"R_blas {blas!r}, the oracle uses R's reference BLAS ({REFERENCE_BLAS})")
+    return problems
 
 
 @pytest.mark.parametrize('path', FIXTURES, ids=lambda path: str(path.relative_to(REFERENCE_DIR)))
@@ -39,10 +45,13 @@ def test_every_fixture_was_written_under_the_pin(path: pathlib.Path) -> None:
 
 
 def test_a_fixture_under_another_version_is_reported() -> None:
-    assert differences({'R': PIN['R'], 'R_fma': PIN['R_fma'], 'metafor': PIN['metafor'], 'metadat': PIN['metadat']}) == []
-    assert differences({'R': '4.3.3', 'R_fma': PIN['R_fma'], 'metafor': PIN['metafor']}) == [f"R '4.3.3', pin {PIN['R']!r}"]
-    assert differences({'R': PIN['R'], 'R_fma': PIN['R_fma'], 'metafor': '5.2.1'}) == [f"metafor '5.2.1', pin {PIN['metafor']!r}"]
-    assert differences({'R': PIN['R']}) == [f'R_fma None, pin {PIN["R_fma"]!r}']
+    base = {'R': PIN['R'], 'R_fma': PIN['R_fma'], 'R_blas': 'libRblas.dylib'}
+    assert differences({**base, 'metafor': PIN['metafor'], 'metadat': PIN['metadat']}) == []
+    assert differences({**base, 'R': '4.3.3', 'metafor': PIN['metafor']}) == [f"R '4.3.3', pin {PIN['R']!r}"]
+    assert differences({**base, 'metafor': '5.2.1'}) == [f"metafor '5.2.1', pin {PIN['metafor']!r}"]
+    assert differences({'R': PIN['R'], 'R_blas': 'libRblas.so'}) == [f'R_fma None, pin {PIN["R_fma"]!r}']
+    assert len(differences({**base, 'R_blas': 'libopenblasp-r0.3.34.dylib'})) == 1
+    assert len(differences({'R': PIN['R'], 'R_fma': PIN['R_fma']})) == 1
 
 
 def test_packages_file_holds_every_package_a_generator_requires() -> None:
