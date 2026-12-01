@@ -26,6 +26,10 @@ R_BUG = "object 'out' not found"
 # the tolerance of fits that depend on an optimiser
 OPT = 1e-5
 TIGHT = 1e-8
+# the alpha part of a location-scale fit comes from numDeriv's finite-difference Hessian: under the pinned R 4.6.2 (fused multiply-add) four fits of
+# bcg ~ ablat from starts 1e-7 apart gave se.alpha spreads of 6e-4 relative (probe of 2026-11-30; operator-requested decision of 2026-12-01, Task 7 of
+# agents/tasks/r-fixtures-under-the-pinned-oracle/tasks-1.md)
+HESSIAN = 2e-3
 # auditme: accept[non-alphabetical-dict-keys] order follows the R fixture script
 LOOSE = {'mv_t': OPT, 'ls_knha': OPT, 'mv': OPT, 'mv_mods': OPT, 'ls': OPT, 'ls_na': OPT, 'sel': OPT, 'sel_mods': OPT, 'rob_mv': OPT, 'rob_cs': OPT, 'tf': 1e-7}
 
@@ -109,12 +113,12 @@ def test_vcov_against_r(fits: dict[str, typing.Any], name: str, ty: str, na: str
         return
     out = fit.vcov(ty, na_action=na)
     if 'dim' in ref:
-        check_matrix(out, ref, what, rtol)
+        check_matrix(out, ref, what, max(rtol, HESSIAN) if ty == 'alpha' else rtol)
         return
     assert isinstance(out, dict), what
     assert list(out) == list(ref), what
     for part, spec in ref.items():
-        check_matrix(out[part], spec, f'{what} {part}', rtol)
+        check_matrix(out[part], spec, f'{what} {part}', max(rtol, HESSIAN) if part == 'alpha' else rtol)
 
 
 def test_vcov_function_and_partial_matching(fits: dict[str, typing.Any]) -> None:
@@ -227,13 +231,13 @@ def test_coef_summary_against_r(coef_fits: dict[str, typing.Any], name: str) -> 
     assert isinstance(out, dict)
     assert list(out) == list(ref)
     for part, spec in ref.items():
-        check_table(out[part], spec, f'{name} {part}', rtol)
+        check_table(out[part], spec, f'{name} {part}', max(rtol, HESSIAN) if part == 'alpha' else rtol)
 
 
 def test_coef_summary_type(coef_fits: dict[str, typing.Any]) -> None:
     ref = REF['coef_summary_type']
     check_table(metafopy.coef_summary(coef_fits['ls'], 'beta'), ref['ls_beta'], 'ls beta', OPT)
-    check_table(metafopy.coef_summary(coef_fits['ls'], 'alpha'), ref['ls_alpha'], 'ls alpha', OPT)
+    check_table(metafopy.coef_summary(coef_fits['ls'], 'alpha'), ref['ls_alpha'], 'ls alpha', HESSIAN)
     check_table(metafopy.coef_summary(coef_fits['sel'], 'beta'), ref['sel_beta'], 'sel beta', OPT)
     check_table(metafopy.coef_summary(coef_fits['sel'], 'delta'), ref['sel_delta'], 'sel delta', OPT)
     check_table(metafopy.coef_summary(coef_fits['uni'], 'alpha'), ref['uni_alpha'], 'uni alpha', TIGHT)

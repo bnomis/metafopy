@@ -275,7 +275,7 @@ oracle.
 
 ## Task 7: Location-scale results match the pin
 
-**Status:** todo
+**Status:** in-progress
 **Priority:** high
 **Complexity:** large
 **Spec Reference:** Failure groups (location-scale), Implementation 4
