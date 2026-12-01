@@ -344,6 +344,12 @@ oracle.
   prints 25.6497, so the string comparison fails. The decision needed: compare the printout of this test with the last digit allowed to differ
   by one unit when the numbers agree within `MV_RTOL`, or leave the test xfailed. The task's rule (stop when a value moved for another reason)
   applies; no code was changed.
+- **Unblocked (2026-12-01, second time, decided by Claude at the operator's request "unblock task 7", not yet reviewed):** compare this test's
+  printout allowing the last printed digit to differ by one unit, only where the numbers agree within `MV_RTOL`. A 9e-9 move across a rounding
+  boundary is the same kind of change the project already accepts: `audit.printdiff.first_difference` (tested in
+  `src/tests/test_harness_compare.py::test_printed_output_tolerates_the_last_digit`) and the `forest_glmm` label in `src/tests/test_fits.py`
+  (Task 6). Reuse `audit.printdiff.first_difference` if it fits the test, rather than writing another comparison; add a comment naming this
+  decision. Any other printed difference in the table still fails.
 - Depends on Task 4
 
 ---
