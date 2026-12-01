@@ -32,6 +32,19 @@ if (!is.null(subset)) {
   wanted <- wanted[wanted %in% needed]
   for (p in setdiff(needed, c(names(pin), rownames(installed.packages(priority = "base"))))) cat("NOT IN PIN:", p, "\n")
 }
+# install each package after the packages it needs: install_version() below does not install dependencies, so on an empty library the pin file's
+# alphabetical order would put lme4 before Rcpp. Packages outside `wanted` (base ones) are ignored.
+direct <- tools::package_dependencies(wanted, db = available.packages(), which = c("Depends", "Imports", "LinkingTo"), recursive = FALSE)
+ordered <- character()
+seen <- character()
+visit <- function(p) {
+  if (p %in% seen) return(invisible())
+  seen <<- c(seen, p)  # marked before its dependencies, so a dependency cycle ends
+  for (d in intersect(direct[[p]], wanted)) visit(d)
+  ordered <<- c(ordered, p)
+}
+for (p in wanted) visit(p)
+wanted <- ordered
 installed_version <- function(p) {
   inst <- installed.packages(lib.loc = .libPaths())
   if (p %in% rownames(inst)) inst[p, "Version"] else NA_character_
