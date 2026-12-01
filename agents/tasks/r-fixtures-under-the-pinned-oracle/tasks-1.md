@@ -519,6 +519,17 @@ estimated.
   images), install the system libraries with Homebrew (`gsl` and whatever else the Linux step installed), keep the cache, push and rerun.
   The spec's Weekly workflow and External dependencies sections are amended to match. If the macOS run still drifts beyond the hat-matrix
   element and the colour step, stop again for the operator with the drift lines; this decision does not cover widening any tolerance.
+- **Blocked on the operator (2026-12-01, second stop):** the workflow now runs on `macos-26` (commits `553b610`, `041adff`; the first macOS run,
+  46686401345, failed installing `data.table`, which needs Homebrew's gettext: fixed). Run 46692049423 installs the packages and regenerates every
+  fixture, and its "Fail on fixture drift" step still fails, well beyond the hat-matrix element and the colour step: 93 files changed, 11446 drift
+  lines in 30 files, of which 4361 numeric ones differ by more than 1e-3 relative (median 8e-7, 90th percentile 2.6e-2), mostly in
+  `phase4/rma_mv.json` (5722 lines), `phase5/location_scale.json` (2404), `extras/rma_mv_extras.json`, `phase6/stepcon.json`, `phase7/matreg.json`
+  and `phase7/deltamethod.json`; eight `escalc.json` cases (`mc_SMCR_*`, `molloy_UCOR_*`) now hold an `error` key instead of results; and the
+  printouts differ. So a GitHub macOS 26 arm64 runner does not reproduce the operator's macOS (`R_platform` `aarch64-apple-darwin27.0.0`): its R
+  build, BLAS or compiler differs. The log is in run 46692049423's failed step. The decision needed: restrict the weekly comparison to the
+  fixtures it protects (closed-form results; skip optimiser-driven ones and printouts), compare under a per-file tolerance with those files
+  excluded, run the workflow on a self-hosted runner on the operator's macOS, or find which of R's build (CRAN binary against the runner's
+  Accelerate/vecLib) causes it first.
 - Depends on Tasks 4 and 11
 
 ---
