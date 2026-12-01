@@ -1066,7 +1066,7 @@ def test_permutest_exact_iter_and_exact() -> None:
     # where both succeed the statistics agree, so the p-values agree up to the share of dropped permutations
     expected = numpy.array([[numpy.nan if v is None else v for v in row] for row in ref['zval_perm']])
     ok = ~numpy.isnan(expected).any(axis=1)
-    assert 709 <= int(ok.sum()) <= 712  # the Hessian noise of the pinned R moves how many permuted fits it drops (decision of 2026-12-01, Task 7)
+    assert 709 <= int(ok.sum()) <= 715  # the Hessian noise of the pinned R moves how many permuted fits it drops (decision of 2026-12-01, Task 7)
     refutil.close(pt.zval_perm.to_numpy()[ok].ravel(), expected[ok].ravel().tolist(), 'exact zval_perm', rtol=OPT, atol=1e-6)
     refutil.close(pt.pval, ref['pval'], 'exact pval', rtol=0, atol=11 / 720)
     refutil.close(pt.QMp, ref['QMp'], 'exact QMp', rtol=0, atol=11 / 720)

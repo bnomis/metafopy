@@ -45,6 +45,8 @@ LME4_NOISE = (
     'Model failed to converge',
     'Model is nearly unidentifiable',
     'Cannot fit saturated model',
+    # the saturated model's Hessian is singular to roundoff, so R reports it for some builds of the BLAS and not others
+    'Cannot invert the Hessian for the saturated model',
     'variance-covariance matrix computed from finite-difference Hessian',
     'glm.fit: algorithm did not converge',
 )
@@ -143,7 +145,11 @@ def mask_numbers(text: str) -> str:
 def test_print_layout(name: str) -> None:
     ref = REF[name]
     res, _ = fit_with_warnings(name)
-    assert mask_numbers(str(res)) == mask_numbers(ref['print'])
+    printed, expected = str(res), ref['print']
+    if name in NOISY_QE_WLD:
+        # the Wald line is a number in one R build and NA in another (the saturated model's Hessian is singular to roundoff)
+        printed, expected = (re.sub(r'Wld\(df = [^\n]*\n', '', text) for text in (printed, expected))
+    assert mask_numbers(printed) == mask_numbers(expected)
 
 
 # -- the family and link arguments -----------------------------------------------------------------------------------------------------------

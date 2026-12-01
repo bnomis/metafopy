@@ -3845,8 +3845,9 @@
   },
   "meta": {
     "R": "4.6.2",
-    "R_platform": "aarch64-apple-darwin27.0.0",
+    "R_platform": "aarch64-apple-darwin23",
     "R_fma": "fused",
+    "R_blas": "libRblas.0.dylib",
     "metafor": "5.2-1",
     "metadat": "1.6-0",
     "jsonlite": "2.0.0"
