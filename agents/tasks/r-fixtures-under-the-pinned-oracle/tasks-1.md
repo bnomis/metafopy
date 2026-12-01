@@ -510,6 +510,15 @@ estimated.
   noise between platforms (a relative tolerance near 1e-3, with a test that a larger change still fails), compare only the fixtures the weekly
   run is meant to protect (for example those from metafor's closed-form code), or run the workflow on a macOS arm64 runner (`macos-15`), the
   platform the fixtures were made on.
+- **Unblocked (2026-12-01, decided by Claude at the operator's request "unblock task 12", not yet reviewed):** run the workflow on macOS arm64,
+  the pin's own platform (`R_platform` in `src/audit/data/r-versions.json` is `aarch64-apple-darwin27.0.0`). Neither other option fits: of the
+  run's drift lines, 110 are printouts (`print`, `print_showfit`), strings a numeric tolerance cannot accept, and a 1e-3 tolerance would also
+  hide a metafor release that moves a closed-form result by less than that, which is what the weekly run exists to catch; comparing only
+  closed-form fixtures would drop every optimiser-driven fixture from the check. The repository is public, so macOS runner minutes cost
+  nothing. Do: set `runs-on` to the newest generally available arm64 macOS label (`macos-15` unless a newer one is listed in GitHub's runner
+  images), install the system libraries with Homebrew (`gsl` and whatever else the Linux step installed), keep the cache, push and rerun.
+  The spec's Weekly workflow and External dependencies sections are amended to match. If the macOS run still drifts beyond the hat-matrix
+  element and the colour step, stop again for the operator with the drift lines; this decision does not cover widening any tolerance.
 - Depends on Tasks 4 and 11
 
 ---

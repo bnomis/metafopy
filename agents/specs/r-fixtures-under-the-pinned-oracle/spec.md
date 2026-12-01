@@ -109,7 +109,8 @@ array's largest magnitude, and a `#RRGGBB` colour may differ by one in each chan
 
 ### Weekly workflow
 
-- Runner `ubuntu-24.04-arm` (arm64 fuses `a*b + c` as the pin's R does; shown by the trial run); R from `r-lib/actions/setup-r` at the pin's
+- Runner: arm64 macOS, the pin's platform (amended 2026-12-01, tasks-1.md Task 12: on `ubuntu-24.04-arm` the same pinned library drifted from the
+  macOS fixtures in optimiser-driven results and printouts); R from `r-lib/actions/setup-r` at the pin's
   version.
 - The library is installed with `setup.R` from the pin, restricted to the packages the generators load and their dependencies, and cached by
   `actions/cache@v6.1.0` keyed on the hash of `r-versions.json`.
@@ -131,4 +132,4 @@ array's largest magnitude, and a `#RRGGBB` colour may differ by one in each chan
 
 - R and the packages pinned in `src/audit/data/r-versions.json`; no new package.
 - GitHub Actions: `r-lib/actions/setup-r@v2` (as the workflow already uses), `actions/cache@v6.1.0` (newest release, 2026-06-26; Dependabot moves
-  the tag), the `ubuntu-24.04-arm` runner.
+  the tag), an arm64 macOS runner.
