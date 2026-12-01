@@ -499,6 +499,17 @@ estimated.
 
 **Notes:**
 
+- **Blocked on the operator (2026-12-01):** the workflow is rewritten and passes up to the regeneration (commits `22f7c48`, `61c6dd5`, `a24ed68`;
+  manual run 46596296030 on `fix/r-fixtures-tolerance`). Two defects found and fixed on the way: `src/audit/r/setup.R` installed packages in
+  alphabetical order with `dependencies = FALSE`, so on an empty library most failed (it now installs dependencies first); and four generators
+  used packages `packages.txt` lacked (`calculus`, `CompQuadForm`, `BiasedUrn` twice), now in each `require_pin` call and `packages.txt`.
+  The run's "Fail on fixture drift" step still fails, and not on the hat-matrix element or the colour step: the same pinned library on the
+  Ubuntu arm64 runner differs from the committed (macOS arm64) fixtures in 40 files, in optimiser-driven results of about 1e-6 to 1e-3 relative
+  (GLMM fits, `rma.mv`, location-scale, `selmodel`, `stepcon`, `matreg`, `deltamethod`, permutation results; the log is in the run's failed step).
+  The task says any other failure stops it for the operator. The decision needed: widen `bin/fixture-drift.py`'s tolerance to the optimiser
+  noise between platforms (a relative tolerance near 1e-3, with a test that a larger change still fails), compare only the fixtures the weekly
+  run is meant to protect (for example those from metafor's closed-form code), or run the workflow on a macOS arm64 runner (`macos-15`), the
+  platform the fixtures were made on.
 - Depends on Tasks 4 and 11
 
 ---
