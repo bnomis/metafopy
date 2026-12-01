@@ -9,6 +9,10 @@ on:
       metafor_version:
         description: "metafor version to install instead of the pinned one (empty = the pin)"
         default: ""
+      upload_fixtures:
+        description: "upload the regenerated fixtures as an artifact and skip the drift check (to replace the committed fixtures)"
+        type: boolean
+        default: false
   schedule:
     - cron: "0 6 * * 1"
 
@@ -81,8 +85,18 @@ jobs:
           echo "METAFOPY_FIXTURES_UNPINNED=metafor" >> "$GITHUB_ENV"
       - name: Regenerate every fixture
         run: bin/regenerate-fixtures.sh
+      # CRAN's R (reference BLAS) is only on this runner, so the committed fixtures are made here: run with upload_fixtures, download the artifact
+      - name: Upload the regenerated fixtures
+        if: inputs.upload_fixtures
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: fixtures
+          path: |
+            src/tests/reference
+            src/metafopy/datasets/data
       # the same package versions give slightly different numbers on another platform, so compare under the tests' tolerance, not exactly
       - name: Fail on fixture drift
+        if: ${{ !inputs.upload_fixtures }}
         run: |
           git diff --stat -- src/tests/reference src/metafopy/datasets/data
           python3 bin/fixture-drift.py src/tests/reference src/metafopy/datasets/data
