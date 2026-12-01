@@ -269,6 +269,19 @@ oracle.
     default `UM.FS` fit differs from R's by optimiser noise of order 1e-5 to 1e-4.
   The decision needed: widen these tests' tolerances to R's optimiser noise, reproduce lme4's saturated-model Hessian failure, or leave them
   xfailed.
+- **Unblocked (2026-12-01, decided by Claude at the operator's request "unblock task 6", not yet reviewed):** do not reproduce lme4's
+  failures, and do not leave the tests xfailed. Per case:
+  - Optimiser noise (`test_fit[plo_mod]`, `test_radial_matches_metafor[glmm]`): widen that test's tolerance to just above the measured
+    difference (`ci_lb` 2e-3, radial 1e-4), with a comment naming lme4 2.1-0's optimiser stop and this date, as Tasks 7 and 9 did for theirs.
+  - `test_forest_matches_metafor[forest_glmm]` and `test_emmeans.py::test_glmm_and_location_scale`: first confirm each is the same noise. The
+    forest label is a 2-decimal string, so accept it only if the unrounded values differ by less than 1e-4 relative and straddle the rounding
+    point; the `asymp.UCL` difference (0.1545 against 0.1560, about 1%) is far larger than 1e-4, so find what it moves with before changing
+    anything. A difference that is not optimiser noise stops the task again, naming the case and both values.
+  - `test_print_exact[fs_ml_mod_na]`: R's `tau2` of 1.78e-18 is a boundary estimate of zero. Keep metafopy's exact 0; make the test accept R's
+    `0.0000` for a `tau2` below 1e-10, and add an entry under "Optimiser stop points" in `docs/differences.md`.
+  - `test_print_layout[el_fe_mod]`: check whether the saturated model's Hessian is genuinely singular (its condition number, or a study whose
+    saturated estimate is infinite). If it is, follow R: `QE_Wld` and its p-value NA, with R's warning. If it is invertible, keep metafopy's
+    finite value, record lme4 2.1-0's failure in `docs/differences.md`, and compare the test's other fields, including R's new `se`.
 - Depends on Task 4
 
 ---
