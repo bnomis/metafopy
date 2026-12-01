@@ -494,7 +494,7 @@ estimated.
 
 ## Task 12: Weekly workflow under the pin
 
-**Status:** in-progress
+**Status:** todo
 **Priority:** high
 **Complexity:** medium
 **Spec Reference:** Weekly workflow, Comparison, Settings (`metafor_version`)
@@ -562,6 +562,20 @@ estimated.
   CRAN's R with R's reference BLAS, on Linux and macOS alike. Neither `src/audit/data/r-versions.json` nor `fixture_meta()` records the BLAS,
   so `require_pin()` passed on both runners. Every option in the second stop works around this difference rather than removing it; the
   task waits for the operator to choose which BLAS the oracle uses.
+- **Decided by the operator (2026-12-01):** the fixtures' oracle uses R's reference BLAS (CRAN's R), not OpenBLAS. Do, in order:
+  1. Record and check the BLAS: `fixture_meta()` in `src/tests/r/common.R` records `R_blas` (the basename of `extSoftVersion()["BLAS"]`, or of
+     `sessionInfo()$BLAS` where that is empty), and `require_pin()` stops unless it is R's reference BLAS (`libRblas`), naming the library it
+     found. `src/tests/test_fixture_pins.py` requires `R_blas` in every fixture. Run Homebrew's R once to see the stop fire.
+  2. Generate the fixtures on the workflow's own runner (macos-26 arm64, CRAN's R from `r-lib/actions/setup-r`), since this Mac has no
+     reference-BLAS R: add a workflow input (for example `upload_fixtures`, default false) that, after `bin/regenerate-fixtures.sh`, uploads
+     `src/tests/reference` and `src/metafopy/datasets/data` as an artifact with `actions/upload-artifact` at its newest release tag, and skips
+     the drift step. Push, run it with the input on, download the artifact with `gh run download`, and replace the committed fixtures with it.
+  3. Rerun every test that reads a fixture (`bin/affected-tests.sh` on the fixture changes, or the test files of Tasks 4 to 10). For a failure,
+     find its cause as Tasks 5 to 10 did; a tolerance or xfail already decided for those tasks may be adjusted to the new values only for the
+     same cause, and any other new failure stops the task for the operator with the case and both values.
+  4. Rerun the workflow without the input; it passes when the drift check passes (the hat-matrix and colour rules of the third subtask still
+     apply only if those two differences appear).
+  `src/audit/` and its pin are not changed here: the audit harness keeps running on the development Mac's R (filed in `TODO.md`).
 - Depends on Tasks 4 and 11
 
 ---

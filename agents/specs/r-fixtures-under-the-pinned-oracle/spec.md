@@ -110,7 +110,8 @@ array's largest magnitude, and a `#RRGGBB` colour may differ by one in each chan
 ### Weekly workflow
 
 - Runner: `macos-26` (arm64 macOS, the newest label), the pin's platform (amended 2026-12-01, tasks-1.md Task 12: on `ubuntu-24.04-arm` the same pinned library drifted from the
-  macOS fixtures in optimiser-driven results and printouts); R from `r-lib/actions/setup-r` at the pin's
+  macOS fixtures in optimiser-driven results and printouts). Amended again 2026-12-01 by the operator: the oracle is CRAN's R with R's reference BLAS; the development Mac's
+  pinned R had been Homebrew's with OpenBLAS 0.3.34, which nothing recorded. Fixtures are generated on the runner (tasks-1.md Task 12); R from `r-lib/actions/setup-r` at the pin's
   version.
 - The library is installed with `setup.R` from the pin, restricted to the packages the generators load and their dependencies, and cached by
   `actions/cache@v6.1.0` keyed on the hash of `r-versions.json`.
