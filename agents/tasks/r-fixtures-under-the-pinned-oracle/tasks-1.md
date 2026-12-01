@@ -288,7 +288,7 @@ oracle.
 
 ## Task 7: Location-scale results match the pin
 
-**Status:** in-progress
+**Status:** done
 **Priority:** high
 **Complexity:** large
 **Spec Reference:** Failure groups (location-scale), Implementation 4
@@ -299,8 +299,8 @@ oracle.
 
 - [x] Find the cause: which input to `se_alpha` and `vcov` differs between the old and new fixtures, and whether the permutation p-values moved
       with the fits or with the random draws
-- [ ] Change metafopy to give R's new values, or stop for the operator as in Task 6
-- [ ] Remove the Task 7 xfail marks (all but `test_vif_mv_table`, see the last note)
+- [x] Change metafopy to give R's new values, or stop for the operator as in Task 6
+- [x] Remove the Task 7 xfail marks (all but `test_vif_mv_table`, see the last note)
 
 **Acceptance Criteria:**
 
@@ -309,9 +309,9 @@ oracle.
 
 **Definition of Done:**
 
-- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
-- [ ] `mypy src/metafopy` passes
-- [ ] `pytest src/tests/test_audit4_vcov.py src/tests/test_audit3_misc.py src/tests/test_audit4_plots.py src/tests/test_rma_ls.py src/tests/test_rma_ls_restarts.py`
+- [x] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [x] `mypy src/metafopy` passes
+- [x] `pytest src/tests/test_audit4_vcov.py src/tests/test_audit3_misc.py src/tests/test_audit4_plots.py src/tests/test_rma_ls.py src/tests/test_rma_ls_restarts.py`
       passes, plus the own tests of each module changed
 
 **Notes:**
