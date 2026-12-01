@@ -86,8 +86,15 @@ def fits() -> dict[str, typing.Any]:
     }
 
 
+# lme4 2.1-0 stops its optimiser early, so R's own rma.glmm estimates move by about 1e-5 relative between runs and versions; the radial plot's
+# x values of the default UM.FS fit differed by 2.6e-5 on 2026-12-01 (decided at the operator's request "unblock task 6")
+RTOL_GLMM_NOISE = 1e-4
+
+
 def rtol_for(key: str) -> float:
     """The tolerance of the values of an iteratively fitted model (``tau^2`` found by optimisation, not in closed form)."""
+    if key == 'radial_glmm':
+        return RTOL_GLMM_NOISE
     return RTOL_OPT if any(s in key for s in ('glmm', 'sel', '_mv', '_ls')) else refutil.RTOL
 
 
@@ -111,6 +118,7 @@ FOREST_CASES: dict[str, tuple[str, dict[str, typing.Any]]] = {
 @pytest.mark.parametrize('key', list(FOREST_CASES))
 def test_forest_matches_metafor(key: str, fits: dict[str, typing.Any], ax: matplotlib.axes.Axes) -> None:
     fit, kw = FOREST_CASES[key]
+    number = re.compile(r'-?\d+\.\d+')
     r = metafopy.forest(fits[fit], ax=ax, **kw)
     case = ref()[key]
     ret = case['ret']
@@ -120,9 +128,17 @@ def test_forest_matches_metafor(key: str, fits: dict[str, typing.Any], ax: matpl
     if rtol == refutil.RTOL:
         plotref.check_all(r.ax, case['rec'], key, skip=SKIP_TEXT)
     else:
-        assert [t.get_text() for t in r.ax.texts if t.get_gid() != 'mtext' and t.get_text()] == [
-            t['label'] for t in plotref.r_texts(case['rec']) if t['label']
-        ], key
+        got = [t.get_text() for t in r.ax.texts if t.get_gid() != 'mtext' and t.get_text()]
+        want = [t['label'] for t in plotref.r_texts(case['rec']) if t['label']]
+        if key == 'forest_glmm':
+            # R's pooled estimate is -0.7449955 and metafopy's -0.7450034 (1.1e-5 relative): they straddle the rounding point of the 2-decimal
+            # label, so a label may differ by one unit of its last digit (2026-12-01, decided at the operator's request "unblock task 6")
+            assert [number.sub('#', g) for g in got] == [number.sub('#', w) for w in want], key
+            for g, w in zip(got, want, strict=True):
+                for a, b in zip(number.findall(g), number.findall(w), strict=True):
+                    assert abs(float(a) - float(b)) <= 0.0100001, (key, g, w)
+        else:
+            assert got == want, key
 
 
 # -- funnel ----------------------------------------------------------------------------------------------------

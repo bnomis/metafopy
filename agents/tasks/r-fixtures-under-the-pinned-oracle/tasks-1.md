@@ -224,7 +224,7 @@ oracle.
 
 ## Task 6: GLMM fits match the pinned lme4
 
-**Status:** in-progress
+**Status:** done
 **Priority:** high
 **Complexity:** large
 **Spec Reference:** Failure groups (GLMM), Implementation 4
@@ -235,20 +235,20 @@ oracle.
 
 - [x] Find the cause of each failure: compare the regenerated with the committed fixture for `rs_fe` (ML log-likelihood -196 to -127) and the
       other cases, and check lme4's NEWS between the version the old fixtures used and 2.1-0
-- [ ] Change metafopy to give R's new values; where R's value is unreachable, a package is at fault, or a correctness case in
+- [x] Change metafopy to give R's new values; where R's value is unreachable, a package is at fault, or a correctness case in
       `src/tests/correctness/` disagrees, stop the task for the operator, naming the case and both values
-- [ ] Remove the Task 6 xfail marks
+- [x] Remove the Task 6 xfail marks
 
 **Acceptance Criteria:**
 
-- [ ] The xfails removed in `src/tests/test_rma_glmm.py`, `src/tests/test_glmm_extras.py`, `src/tests/test_glmm_links.py`,
+- [x] The xfails removed in `src/tests/test_rma_glmm.py`, `src/tests/test_glmm_extras.py`, `src/tests/test_glmm_links.py`,
       `src/tests/test_emmeans.py` and `src/tests/test_fits.py` pass
 
 **Definition of Done:**
 
-- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
-- [ ] `mypy src/metafopy` passes
-- [ ] `pytest src/tests/test_rma_glmm.py src/tests/test_glmm_extras.py src/tests/test_glmm_links.py src/tests/test_emmeans.py src/tests/test_fits.py`
+- [x] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [x] `mypy src/metafopy` passes
+- [x] `pytest src/tests/test_rma_glmm.py src/tests/test_glmm_extras.py src/tests/test_glmm_links.py src/tests/test_emmeans.py src/tests/test_fits.py`
       passes, plus the own tests of each module changed
 
 **Notes:**

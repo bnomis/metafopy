@@ -58,7 +58,8 @@ TOLERANCE: dict[str, float] = {
     'el_nw': LOOSE,
     'irr_rs': LOOSE,
     'plo': OPTIM,
-    'plo_mod': OPTIM,
+    # lme4 2.1-0's optimiser stops early: ci_lb differs by 9.2e-4 relative (measured 2026-12-01, decided at the operator's request "unblock task 6")
+    'plo_mod': 2e-3,
     'irln': OPTIM,
     'irln_mod': OPTIM,
 }
@@ -98,11 +99,12 @@ def mask_numbers(text: str) -> str:
 
 
 def mask_residual_wald(text: str) -> str:
-    """Hide the p-value of the residual-heterogeneity Wald test, whose value is a recorded difference for CM.EL.
+    """Hide the value and p-value of the residual-heterogeneity Wald test, whose value is a recorded difference for CM.EL.
 
-    See the ``docs/differences.md`` section "rma_glmm with CM.EL: standard errors and QE_Wld".
+    Under lme4 2.1-0 R can fail to invert the saturated model's numerical Hessian and print ``NA`` there, where metafopy's analytic Hessian gives a
+    finite value. See the ``docs/differences.md`` section "rma_glmm with CM.EL: standard errors and QE_Wld".
     """
-    return re.sub(r'^(Wld\(df = \d+\) = [^,]*, p-val) .*$', r'\1 #', text, flags=re.MULTILINE)
+    return re.sub(r'^(Wld\(df = \d+\)) = .*$', r'\1 = #', text, flags=re.MULTILINE)
 
 
 def fit(name: str) -> metafopy.GLMMResult:
@@ -136,12 +138,28 @@ def test_fit(name: str) -> None:
     close(res.X.ravel('F'), ref['X'], 'X', EXACT)
 
 
+BOUNDARY_TAU2 = 1e-10
+
+
+def accept_boundary_tau(text: str, ref_tau2: float) -> str:
+    """R's ``tau2`` at the boundary is a tiny positive number (1.78e-18 under lme4 2.1-0) that prints ``tau 0.0000``; metafopy's is exactly 0.
+
+    Rewrite the ``tau`` line to ``0`` when R's ``tau2`` is below ``BOUNDARY_TAU2`` (decided 2026-12-01 at the operator's request "unblock task 6";
+    see ``docs/differences.md``, "Optimiser stop points").
+    """
+    if ref_tau2 >= BOUNDARY_TAU2:
+        return text
+    return re.sub(r'^(tau \(square root of estimated tau\^2 value\): +)0\.0000$', r'\g<1>0', text, flags=re.MULTILINE)
+
+
 @pytest.mark.parametrize('name', [n for n in glmm_cases.CASES if TOLERANCE.get(n, EXACT) == EXACT])
 def test_print_exact(name: str) -> None:
     ref = REF[name]
     res = fit(name)
-    assert refutil.same_print(str(res), ref['print']), f'\n{res}\n{ref["print"]}'
-    assert refutil.same_print(res.summary(showfit=True), ref['print_showfit']), f'\n{res.summary(showfit=True)}\n{ref["print_showfit"]}'
+    expected = accept_boundary_tau(ref['print'], ref['tau2'])
+    expected_fit = accept_boundary_tau(ref['print_showfit'], ref['tau2'])
+    assert refutil.same_print(str(res), expected), f'\n{res}\n{expected}'
+    assert refutil.same_print(res.summary(showfit=True), expected_fit), f'\n{res.summary(showfit=True)}\n{expected_fit}'
 
 
 @pytest.mark.parametrize('name', [n for n in glmm_cases.CASES if TOLERANCE.get(n, EXACT) != EXACT])

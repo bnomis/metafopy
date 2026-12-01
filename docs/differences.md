@@ -404,6 +404,12 @@ R's `optim` BFGS and Nelder-Mead where metafor uses them: `rma_glmm` (`CM.EL`), 
 to about 1e-4 relative or better. Where it is flat, or has several maxima, the two stop at different points, and the examples
 below are those cases.
 
+### rma_glmm: a variance at the boundary
+
+R's lme4 stops a hair inside the boundary: on `dat.bcg` (`rma_glmm`, `model="UM.FS"`, `method="ML"`, `mods = ~ ablat`, one study dropped for an NA) R's `tau2`
+is 1.78e-18 and `print()` shows `tau 0.0000`, where metafopy's estimate is exactly 0 and prints `0` (checked 2026-12-01, lme4 2.1-0).
+`test_print_exact[fs_ml_mod_na]` accepts R's `0.0000` for a `tau2` below 1e-10.
+
 ### rma_mv with struct GEN stops at another maximum
 
 On `dat.konstantopoulos2011` the REML log-likelihood of `~ year | district` has more than one local maximum. R's `nlminb` stops
@@ -1965,6 +1971,11 @@ numDeriv Hessian with Richardson extrapolation over 16 halvings (`r = 16`) of an
 truncation of BiasedUrn), so R's value moves in the third digit under tiny shifts and cannot be matched. The analytic value agrees with a central
 second difference of the exact log-likelihood to 1e-7. The correctness cases `glmm.fit.or.cm.el.{fe,ml}.*.se` and
 `glmm.heterogeneity.qe-wld.cm.el.fe.bcg` check it against the analytic value.
+
+R's numerical Hessian can also fail outright. On `dat.bcg` with `mods = ~ ablat`, `model = "CM.EL"` and `method = "FE"`, R warns "Cannot invert
+the Hessian for the saturated model" and gives `QE_Wld` and its p-value as `NA`, and `se` of 0.08221 where it was 0.08218 before lme4 2.1-0
+(checked 2026-12-01). metafopy's analytic Hessian of that model is invertible, so it gives a finite `QE_Wld` (25.0868); `test_print_layout[el_fe_mod]`
+accepts R's `NA` there.
 
 `control={'hesspack': 'numDeriv'}` (or `'pracma'`, `'calculus'`), a non-empty `hessianCtrl`, `dnchgcalc='dFNCHypergeo'` or a `dnchgprec` restores the numerical
 Hessian of metafor; see the [notes](differences-notes.md#rma_glmm) for the other options.
