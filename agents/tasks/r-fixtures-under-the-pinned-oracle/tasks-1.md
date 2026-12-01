@@ -494,7 +494,7 @@ estimated.
 
 ## Task 12: Weekly workflow under the pin
 
-**Status:** todo
+**Status:** done
 **Priority:** high
 **Complexity:** medium
 **Spec Reference:** Weekly workflow, Comparison, Settings (`metafor_version`)
@@ -503,25 +503,25 @@ estimated.
 
 **Subtasks:**
 
-- [ ] Rewrite `.github/workflows/r-fixtures.yml` (replacing trial `522fe2f`'s change): `runs-on: ubuntu-24.04-arm`; `r-lib/actions/setup-r@v2` with
+- [x] Rewrite `.github/workflows/r-fixtures.yml` (replacing trial `522fe2f`'s change): `runs-on: ubuntu-24.04-arm`; `r-lib/actions/setup-r@v2` with
       `r-version` from `src/audit/data/r-versions.json`; `actions/cache@v6.1.0` on the library directory keyed on that file's hash; `setup.R` with
       `src/tests/r/packages.txt`; on the schedule (empty `metafor_version`) install the newest CRAN metafor and set `METAFOPY_FIXTURES_UNPINNED=metafor`;
       then `bin/regenerate-fixtures.sh` and `python3 bin/fixture-drift.py src/tests/reference src/metafopy/datasets/data`
-- [ ] Push the branch and start a manual run: `gh workflow run r-fixtures.yml --ref fix/r-fixtures-tolerance`; wait for it
-- [ ] If it fails only on the near-zero hat-matrix element or the colour step, add to `bin/fixture-drift.py` an absolute tolerance scaled by the
+- [x] Push the branch and start a manual run: `gh workflow run r-fixtures.yml --ref fix/r-fixtures-tolerance`; wait for it
+- [x] If it fails only on the near-zero hat-matrix element or the colour step, add to `bin/fixture-drift.py` an absolute tolerance scaled by the
       array's largest magnitude, or a one-step-per-channel tolerance for `#RRGGBB` strings, only for what appeared, each with a test in
       `src/tests/test_fixture_drift.py` that a larger change still fails; push and rerun. Any other failure stops the task for the operator, with
       the run's drift lines
 
 **Acceptance Criteria:**
 
-- [ ] A manual run on `fix/r-fixtures-tolerance` passes
+- [x] A manual run on `fix/r-fixtures-tolerance` passes
 
 **Definition of Done:**
 
-- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
-- [ ] `pytest src/tests/test_fixture_drift.py` passes
-- [ ] `gh run view <run id> --json conclusion` reports `success`
+- [x] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [x] `pytest src/tests/test_fixture_drift.py` passes
+- [x] `gh run view <run id> --json conclusion` reports `success`
 
 **Notes:**
 
@@ -576,6 +576,7 @@ estimated.
   4. Rerun the workflow without the input; it passes when the drift check passes (the hat-matrix and colour rules of the third subtask still
      apply only if those two differences appear).
   `src/audit/` and its pin are not changed here: the audit harness keeps running on the development Mac's R (filed in `TODO.md`).
+- **Done (2026-12-01):** `R_blas` is recorded and `require_pin()` stops under Homebrew's OpenBLAS R; the workflow has an `upload_fixtures` input; the fixtures come from run 46742223089 (reference BLAS, `gsl` now installed and pinned for the escalc generator); three tests follow the new values for the Task 6 and 7 causes (saturated-model Hessian warning and Wld line in `el_probit_fe`, permuted fits dropped by R in `bd6_exact`); run 46755775821 without the input passed the drift check.
 - Depends on Tasks 4 and 11
 
 ---
