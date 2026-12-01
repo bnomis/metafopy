@@ -400,7 +400,7 @@ oracle.
 
 ## Task 10: Tetrachoric correlation matches the pinned mvtnorm
 
-**Status:** todo
+**Status:** done
 **Priority:** medium
 **Complexity:** small
 **Spec Reference:** Failure groups (escalc), Implementation 4
@@ -410,22 +410,26 @@ estimated.
 
 **Subtasks:**
 
-- [ ] Find why R now warns and gives a different variance for `tet_RTET`
-- [ ] Change metafopy to give R's new values and warning, or stop for the operator as in Task 6
-- [ ] Remove the Task 10 xfail mark
+- [x] Find why R now warns and gives a different variance for `tet_RTET`
+- [x] Change metafopy to give R's new values and warning, or stop for the operator as in Task 6
+- [x] Remove the Task 10 xfail mark
 
 **Acceptance Criteria:**
 
-- [ ] The xfail removed in `src/tests/test_escalc_parity.py` passes
+- [x] The xfail removed in `src/tests/test_escalc_parity.py` passes
 
 **Definition of Done:**
 
-- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
-- [ ] `mypy src/metafopy` passes
-- [ ] `pytest src/tests/test_escalc_parity.py` passes, plus the own tests of each module changed
+- [x] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [x] `mypy src/metafopy` passes
+- [x] `pytest src/tests/test_escalc_parity.py` passes, plus the own tests of each module changed
 
 **Notes:**
 
+- **Cause found (2026-12-01):** metafopy already matched R: under the pin R warns "Could not estimate sampling variance of tetrachoric
+  correlation coefficient." for row 4 of the case (`ai` 0), and metafopy gives the same NA and the same warning. The failure was in
+  `test_escalc_matches_metafor`, which dropped every metafopy warning containing "tetrachoric" while keeping R's, so it could only pass when R
+  gave none. The old fixture held no such warning. The exclusion is removed, so both warnings are now compared; no metafopy code changed.
 - Depends on Task 4
 
 ---

@@ -5,7 +5,6 @@ that fixes it. ``conftest.py`` marks each ``xfail(strict=True)``; the task delet
 EXPECTED_FAILURES: dict[str, int] = {
     'test_audit4_plots.py::test_vif_mv_table': 7,
     'test_emmeans.py::test_glmm_and_location_scale': 6,
-    'test_escalc_parity.py::test_escalc_matches_metafor[tet_RTET]': 10,
     'test_fits.py::test_forest_matches_metafor[forest_glmm]': 6,
     'test_fits.py::test_radial_matches_metafor[glmm]': 6,
     'test_rma_glmm.py::test_fit[plo_mod]': 6,
