@@ -10,7 +10,7 @@ suppressPackageStartupMessages({
   library(jsonlite)
 })
 source("src/tests/r/common.R")
-require_pin(c("metafor", "metadat", "jsonlite", "mvtnorm"))
+require_pin(c("metafor", "metadat", "calculus", "jsonlite", "mvtnorm"))
 
 out_dir <- "src/tests/reference/phase7"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)

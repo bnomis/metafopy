@@ -1,4 +1,7 @@
+BiasedUrn
+calculus
 clubSandwich
+CompQuadForm
 emmeans
 Epi
 estmeansd

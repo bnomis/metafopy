@@ -11,7 +11,7 @@ suppressPackageStartupMessages({
   library(jsonlite)
 })
 source("src/tests/r/common.R")
-require_pin(c("metafor", "metadat", "jsonlite", "lme4"))
+require_pin(c("metafor", "metadat", "BiasedUrn", "jsonlite", "lme4"))
 
 options(useFancyQuotes = FALSE)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")

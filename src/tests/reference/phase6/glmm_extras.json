@@ -1563,6 +1563,7 @@
     "R_fma": "fused",
     "metafor": "5.2-1",
     "metadat": "1.6-0",
+    "BiasedUrn": "2.0.12",
     "jsonlite": "2.0.0",
     "lme4": "2.1-0"
   }

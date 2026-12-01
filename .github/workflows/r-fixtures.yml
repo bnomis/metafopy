@@ -38,15 +38,28 @@ jobs:
           use-public-rspm: true
       - name: Install system libraries
         run: sudo apt-get update && sudo apt-get install -y libgsl-dev libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
-      - name: Cache the R library
-        uses: actions/cache@v6.1.0
+      - name: Restore the R library
+        id: rlib
+        uses: actions/cache/restore@v6.1.0
         with:
           path: .audit/Rlib
           key: rlib-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/audit/data/r-versions.json', 'src/tests/r/packages.txt') }}
       - name: Install the pinned R packages
         run: |
           packages=$(paste -sd, src/tests/r/packages.txt)
-          Rscript src/audit/r/setup.R "$METAFOPY_AUDIT_RLIB" "$RUNNER_TEMP/r-versions.json" "$packages"
+          set -o pipefail
+          Rscript src/audit/r/setup.R "$METAFOPY_AUDIT_RLIB" "$RUNNER_TEMP/r-versions.json" "$packages" | tee "$RUNNER_TEMP/setup.log"
+          if grep -q '^NOT INSTALLED' "$RUNNER_TEMP/setup.log"; then
+            echo "::error::setup.R left pinned packages uninstalled"
+            exit 1
+          fi
+      # a library that failed to complete is not saved: the key would then serve a broken library to every later run
+      - name: Save the R library
+        if: steps.rlib.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: .audit/Rlib
+          key: ${{ steps.rlib.outputs.cache-primary-key }}
       # the schedule (and a run with metafor_version empty and no input) uses the newest CRAN metafor, to see what a release changes; a manual run
       # with the default input checks the pin itself
       - name: Install the newest CRAN metafor

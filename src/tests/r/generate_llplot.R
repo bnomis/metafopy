@@ -8,7 +8,7 @@ suppressPackageStartupMessages({
   library(jsonlite)
 })
 source("src/tests/r/common.R")
-require_pin(c("metafor", "metadat", "jsonlite"))
+require_pin(c("metafor", "metadat", "BiasedUrn", "jsonlite"))
 
 pdf(NULL, width = 7, height = 7)
 dat <- escalc(measure = "OR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = dat.bcg)

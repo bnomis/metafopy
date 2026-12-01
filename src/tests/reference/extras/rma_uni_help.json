@@ -572,6 +572,7 @@
     "R_fma": "fused",
     "metafor": "5.2-1",
     "metadat": "1.6-0",
+    "CompQuadForm": "1.4.4",
     "jsonlite": "2.0.0"
   }
 }
