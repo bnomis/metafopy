@@ -13,8 +13,4 @@ EXPECTED_FAILURES: dict[str, int] = {
     'test_rma_glmm.py::test_print_layout[el_fe_mod]': 6,
     'test_rma_mv.py::test_derived[sim_gen]': 9,
     'test_rma_mv.py::test_print[sim_gen]': 9,
-    'test_stepcon.py::test_inference[hack_stepcon_a]': 8,
-    'test_stepcon.py::test_inference[rau_stepcon_mods]': 8,
-    'test_stepcon.py::test_print[hack_stepcon_a]': 8,
-    'test_stepcon.py::test_print[rau_stepcon_mods]': 8,
 }

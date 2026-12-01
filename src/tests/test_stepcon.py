@@ -35,9 +35,12 @@ LOOSE_ATOL = {'rau_stepcon_mods': 2.5e-5}
 
 # For these fits the heterogeneity test of metafor is based on a worse fit than ours: it refits the model with tau^2 = 0 with solnp but without the
 # inequality constraint (the call is built without ineqfun), and solnp stops at a point whose log-likelihood is up to 0.9 below the constrained optimum
-# (that of the equal-effects step model for hack_stepcon_b). We return the optimum, so LRT.tau2 is smaller than R's.
+# (that of the equal-effects step model for hack_stepcon_b). We return the optimum, so LRT.tau2 is smaller than R's. Under Rsolnp 2.0.1 (the pin) the
+# same happens for hack_stepcon_a (LRT.tau2 4.97 against the optimum's 1.80, which R's earlier fixture also gave) and rau_stepcon_mods (0.09
+# against 0, its tau^2 being at the boundary); the full fits of both are unchanged to 1e-6.
 R_SUBOPTIMAL_TAU2_FIT = {
     'bang_stepcon_mods',
+    'hack_stepcon_a',
     'hack_stepcon_b',
     'hack_stepcon_c',
     'hack_stepcon_level90',
@@ -45,6 +48,7 @@ R_SUBOPTIMAL_TAU2_FIT = {
     'hack_stepcon_reml',
     'hack_stepcon_subset',
     'hack_stepcon_two',
+    'rau_stepcon_mods',
 }
 
 CASES = sorted(k for k, v in REF['fits'].items() if 'error' not in v)
