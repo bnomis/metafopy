@@ -556,6 +556,12 @@ estimated.
   fixtures it protects (closed-form results; skip optimiser-driven ones and printouts), compare under a per-file tolerance with those files
   excluded, run the workflow on a self-hosted runner on the operator's macOS, or find which of R's build (CRAN binary against the runner's
   Accelerate/vecLib) causes it first.
+- **Cause found (2026-12-01, by Claude in the operator session):** the pinned R on the development Mac is Homebrew's R 4.6.2
+  (`/opt/homebrew/Cellar/r/4.6.2`), linked to Homebrew's multithreaded OpenBLAS 0.3.34 (`sessionInfo()$BLAS` is
+  `libopenblasp-r0.3.34.dylib`; LAPACK is R's own `libRlapack.dylib`); `OPENBLAS_NUM_THREADS` is unset. `r-lib/actions/setup-r` installs
+  CRAN's R with R's reference BLAS, on Linux and macOS alike. Neither `src/audit/data/r-versions.json` nor `fixture_meta()` records the BLAS,
+  so `require_pin()` passed on both runners. Every option in the second stop works around this difference rather than removing it; the
+  task waits for the operator to choose which BLAS the oracle uses.
 - Depends on Tasks 4 and 11
 
 ---
