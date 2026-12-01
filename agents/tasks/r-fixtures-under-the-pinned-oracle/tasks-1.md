@@ -275,7 +275,7 @@ oracle.
 
 ## Task 7: Location-scale results match the pin
 
-**Status:** in-progress
+**Status:** todo
 **Priority:** high
 **Complexity:** large
 **Spec Reference:** Failure groups (location-scale), Implementation 4
@@ -314,6 +314,16 @@ oracle.
 - **Blocked on the operator (2026-11-30):** every Task 7 failure keeps its xfail mark in `src/tests/pinned_oracle_xfails.py`; no code was changed.
   The decision needed: widen these tests' tolerances to R's Hessian noise (about 1e-3 for `se_alpha` and `vcov`, and one permutation in
   100 for the p-values), or leave them xfailed.
+- **Unblocked (2026-12-01, decided by Claude at the operator's request "unblock task 7", not yet reviewed):** widen the tolerances to R's
+  measured Hessian noise; do not leave the tests xfailed. The project already compares numDeriv results this way:
+  `src/tests/test_audit4_numerics.py` checks the identity-link `se_alpha` against R at `rtol` 1e-3 and 2e-3, and its `permutest()` test accepts
+  any count of defined permutations within a measured range (operator decision of 2026-11-04). For each failing test: set the `se_alpha` and
+  alpha-part `vcov` tolerance to `rtol=2e-3` (above the 6e-4 spread measured under the pin), with a comment giving the probe's spread and date;
+  accept 709 to 712 undropped permutations in `test_permutest_exact_iter_and_exact`, and permutation p-values within one permutation of R's
+  (1/`iter`), with a comment naming this decision. This decision covers only values that move with the location-scale Hessian. Before
+  widening any other test (the fixed-part `vcov` cases `ls-fixed-*`, `test_vif_mv_table`, `test_coef_summary_type`), confirm that its moved value
+  comes from the same Hessian (that it is unchanged when R's `se.alpha`/`vb.alpha` are taken from the old fixture, or that it is computed from
+  them); if a value moved for another reason, stop for the operator naming it.
 - Depends on Task 4
 
 ---
