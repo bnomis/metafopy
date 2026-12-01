@@ -436,7 +436,7 @@ estimated.
 
 ## Task 11: Install only the generators' packages from the pin
 
-**Status:** todo
+**Status:** done
 **Priority:** medium
 **Complexity:** small
 **Spec Reference:** Module location (`setup.R`), Weekly workflow
@@ -445,20 +445,20 @@ estimated.
 
 **Subtasks:**
 
-- [ ] Give `src/audit/r/setup.R` an optional third argument: a comma-separated package list; with it, install those packages and their recursive
+- [x] Give `src/audit/r/setup.R` an optional third argument: a comma-separated package list; with it, install those packages and their recursive
       `Depends`, `Imports` and `LinkingTo` (from `tools::package_dependencies` on the CRAN index), each at its pinned version, in the pin's order
-- [ ] Write the generators' package list where the workflow reads it (`src/tests/r/packages.txt`, one name per line), and a test in
+- [x] Write the generators' package list where the workflow reads it (`src/tests/r/packages.txt`, one name per line), and a test in
       `src/tests/test_fixture_pins.py` that it holds every package a generator passes to `require_pin()`
-- [ ] Update `setup.R`'s header comment and the "Setting up R" section of `src/audit/README.md`
+- [x] Update `setup.R`'s header comment and the "Setting up R" section of `src/audit/README.md`
 
 **Acceptance Criteria:**
 
-- [ ] Without the argument, `setup.R` behaves as before (installs nothing on this machine's library)
+- [x] Without the argument, `setup.R` behaves as before (installs nothing on this machine's library)
 
 **Definition of Done:**
 
-- [ ] The task's commit passes its pre-commit hooks (never `--no-verify`)
-- [ ] `pytest src/tests/test_fixture_pins.py` passes
+- [x] The task's commit passes its pre-commit hooks (never `--no-verify`)
+- [x] `pytest src/tests/test_fixture_pins.py` passes
 
 **Notes:**
 

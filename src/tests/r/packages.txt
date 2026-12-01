@@ -1,0 +1,16 @@
+clubSandwich
+emmeans
+Epi
+estmeansd
+GLMMadaptive
+glmmTMB
+jsonlite
+lme4
+Matrix
+metaBLUE
+metadat
+metafor
+mvtnorm
+numDeriv
+Rsolnp
+survival

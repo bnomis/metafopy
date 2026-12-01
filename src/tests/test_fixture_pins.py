@@ -2,6 +2,7 @@
 
 import json
 import pathlib
+import re
 import typing
 
 import pytest
@@ -42,3 +43,17 @@ def test_a_fixture_under_another_version_is_reported() -> None:
     assert differences({'R': '4.3.3', 'R_fma': PIN['R_fma'], 'metafor': PIN['metafor']}) == [f"R '4.3.3', pin {PIN['R']!r}"]
     assert differences({'R': PIN['R'], 'R_fma': PIN['R_fma'], 'metafor': '5.2.1'}) == [f"metafor '5.2.1', pin {PIN['metafor']!r}"]
     assert differences({'R': PIN['R']}) == [f'R_fma None, pin {PIN["R_fma"]!r}']
+
+
+def test_packages_file_holds_every_package_a_generator_requires() -> None:
+    root = pathlib.Path(__file__).parent / 'r'
+    listed = set((root / 'packages.txt').read_text().split())
+    required: set[str] = set()
+    for script in root.glob('*.R'):
+        if script.name == 'common.R':
+            continue
+        for call in re.findall(r'require_pin\(c\(([^)]*)\)\)', script.read_text()):
+            required.update(re.findall(r'"([^"]+)"', call))
+    assert required, 'no generator calls require_pin()'
+    assert required <= listed, f'src/tests/r/packages.txt lacks {sorted(required - listed)}'
+    assert listed <= required, f'src/tests/r/packages.txt lists packages no generator requires: {sorted(listed - required)}'
