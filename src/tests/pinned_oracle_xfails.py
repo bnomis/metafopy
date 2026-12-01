@@ -11,6 +11,4 @@ EXPECTED_FAILURES: dict[str, int] = {
     'test_rma_glmm.py::test_fit[plo_mod]': 6,
     'test_rma_glmm.py::test_print_exact[fs_ml_mod_na]': 6,
     'test_rma_glmm.py::test_print_layout[el_fe_mod]': 6,
-    'test_rma_mv.py::test_derived[sim_gen]': 9,
-    'test_rma_mv.py::test_print[sim_gen]': 9,
 }
