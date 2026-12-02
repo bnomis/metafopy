@@ -22,7 +22,10 @@ def load_script() -> types.ModuleType:
 
 
 drift = load_script()
-OLD = {'fits': [{'beta': [0.5, -8.77439917776929], 'method': 'REML', 'pval': 0.0}], 'meta': {'R': 'R version 4.3.3 (2024-02-29)', 'metafor': '5.2.1'}}
+OLD: dict[str, typing.Any] = {
+    'fits': [{'beta': [0.5, -8.77439917776929], 'method': 'REML', 'pval': 0.0}],
+    'meta': {'R': 'R version 4.3.3 (2024-02-29)', 'metafor': '5.2.1'},
+}
 
 
 def compare(new: typing.Any) -> list[str]:

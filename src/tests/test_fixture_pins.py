@@ -8,7 +8,7 @@ import typing
 import pytest
 
 REFERENCE_DIR = pathlib.Path(__file__).parent / 'reference'
-PIN = json.loads((pathlib.Path(__file__).resolve().parents[1] / 'audit' / 'data' / 'r-versions.json').read_text())
+PIN = json.loads((pathlib.Path(__file__).resolve().parents[1] / 'audit' / 'data' / 'r-versions.json').read_text(encoding='utf-8'))
 
 # what every fixture's `meta` records, and must equal in the pin
 ALWAYS = ('R', 'R_fma')
@@ -21,7 +21,7 @@ FIXTURES = sorted(REFERENCE_DIR.rglob('*.json'))
 
 
 def meta_of(path: pathlib.Path) -> dict[str, typing.Any] | None:
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding='utf-8'))
     if isinstance(data, dict) and isinstance(data.get('meta'), dict):
         return typing.cast(dict[str, typing.Any], data['meta'])
     return None
@@ -56,12 +56,12 @@ def test_a_fixture_under_another_version_is_reported() -> None:
 
 def test_packages_file_holds_every_package_a_generator_requires() -> None:
     root = pathlib.Path(__file__).parent / 'r'
-    listed = set((root / 'packages.txt').read_text().split())
+    listed = set((root / 'packages.txt').read_text(encoding='utf-8').split())
     required: set[str] = set()
     for script in root.glob('*.R'):
         if script.name == 'common.R':
             continue
-        for call in re.findall(r'require_pin\(c\(([^)]*)\)\)', script.read_text()):
+        for call in re.findall(r'require_pin\(c\(([^)]*)\)\)', script.read_text(encoding='utf-8')):
             required.update(re.findall(r'"([^"]+)"', call))
     assert required, 'no generator calls require_pin()'
     assert required <= listed, f'src/tests/r/packages.txt lacks {sorted(required - listed)}'
