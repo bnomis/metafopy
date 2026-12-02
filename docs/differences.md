@@ -1963,7 +1963,7 @@ metafor 5.2-1). metafopy follows the maximum over all stretches (decided 2026-11
 
 The exact conditional model (`measure="OR"`, `model="CM.EL"`) gives standard errors, `vb`, `se_tau2`, the `tau2` interval and `QE_Wld` that differ
 from R's in the third digit or more: the standard error is 0.09955789 on the Collins data where R gives 0.09946104, and `QE_Wld` of `dat.bcg` with
-`method="FE"` is 163.0895 where R gives 191.7124. Coefficients, `tau2` and log-likelihoods are the same as R's.
+`method="FE"` is 163.0895 where Homebrew's R 4.6.2 with OpenBLAS gave 268.5990 (2026-11-14; the fixtures' R gives `NA`, below). Coefficients, `tau2` and log-likelihoods are the same as R's.
 
 *Why:* metafopy reports the analytic information of the exact likelihood (van Houwelingen et al. 1993): the sum over studies of the variance of
 the cell count under the non-central hypergeometric distribution, or, for `method='ML'`, the exact Hessian from each study's posterior moments. R takes a
@@ -1972,10 +1972,12 @@ truncation of BiasedUrn), so R's value moves in the third digit under tiny shift
 second difference of the exact log-likelihood to 1e-7. The correctness cases `glmm.fit.or.cm.el.{fe,ml}.*.se` and
 `glmm.heterogeneity.qe-wld.cm.el.fe.bcg` check it against the analytic value.
 
-R's numerical Hessian can also fail outright. On `dat.bcg` with `mods = ~ ablat`, `model = "CM.EL"` and `method = "FE"`, R warns "Cannot invert
-the Hessian for the saturated model" and gives `QE_Wld` and its p-value as `NA`, and `se` of 0.08221 where it was 0.08218 before lme4 2.1-0
-(checked 2026-12-01). metafopy's analytic Hessian of that model is invertible, so it gives a finite `QE_Wld` (25.0868); `test_print_layout[el_fe_mod]`
-accepts R's `NA` there.
+R's numerical Hessian of the saturated model can also fail outright: it is singular to roundoff, so whether R can invert it depends on the BLAS R
+is linked to. Under the pinned R 4.6.2 with R's reference BLAS (checked 2026-12-02), R warns "Cannot invert the Hessian for the saturated model" and
+gives `QE_Wld` and its p-value as `NA` for `dat.bcg` with `model = "CM.EL"` and no moderators (`method = "FE"` and `"ML"`, and the probit link with
+`"FE"`), where metafopy gives 163.0895 for `"FE"`. With `mods = ~ ablat` and `method = "FE"` the same R inverts it and gives `QE_Wld` 108.4337 against
+metafopy's 25.0868; under Homebrew's R with OpenBLAS it failed there instead (checked 2026-12-01). metafopy's analytic Hessian of each of these models
+is invertible. The print tests (`test_print_layout` in `test_rma_glmm.py` and `test_glmm_links.py`) mask the value of the `Wld` line for that reason.
 
 `control={'hesspack': 'numDeriv'}` (or `'pracma'`, `'calculus'`), a non-empty `hessianCtrl`, `dnchgcalc='dFNCHypergeo'` or a `dnchgprec` restores the numerical
 Hessian of metafor; see the [notes](differences-notes.md#rma_glmm) for the other options.
