@@ -436,7 +436,7 @@ def test_gosh_exact_matches_metafor(gosh_fits: dict[str, typing.Any], key: str) 
     assert refutil.same_print(str(out), REF[ref_key]['print']), str(out)
 
 
-@refutil.linux_only
+@refutil.macos_only
 @pytest.mark.parametrize(
     # auditme: accept[literal-duplication] branches mirror metafor, which repeats these option lists
     ('key', 'fit', 'kw'),
@@ -446,7 +446,7 @@ def test_gosh_exact_matches_metafor(gosh_fits: dict[str, typing.Any], key: str) 
     ],
 )
 def test_gosh_random_subsets(monkeypatch: pytest.MonkeyPatch, fits: dict[str, typing.Any], key: str, fit: str, kw: dict[str, typing.Any]) -> None:
-    monkeypatch.setattr(metafopy.core.dbinom, 'FUSED', False)
+    monkeypatch.setattr(metafopy.core.dbinom, 'FUSED', True)
     # Subset sizes and study indices are drawn with R's generator and R's dbinom (SciPy's binomial pmf differs in the last bit,
     # which reorders tied sizes inside R's sampler).
     check_gosh(metafopy.gosh(fits[fit], **kw), REF[key], key)
@@ -454,10 +454,10 @@ def test_gosh_random_subsets(monkeypatch: pytest.MonkeyPatch, fits: dict[str, ty
 
 @pytest.mark.parametrize('case', refutil.load_phase12('audit3')['gosh']['dbinom_k'], ids=lambda c: str(c['k']))
 def test_dbinom_bits_match_r(case: dict[str, typing.Any]) -> None:
-    """R 4.5.1's (unfused, Linux) probabilities of the subset sizes, to the last bit (the fixture holds them as hexadecimal floats)."""
+    """R 4.6.2's (fused, arm64 macOS) probabilities of the subset sizes, to the last bit on Apple's libm (the fixture holds them as hexadecimal floats)."""
     expected = [float.fromhex(v) for v in case['hex']]
-    got = metafopy.core.dbinom.dbinom(case['x'], case['k'], 0.5, fused=False)
-    refutil.assert_bits(got, expected, exact=sys.platform.startswith('linux'))
+    got = metafopy.core.dbinom.dbinom(case['x'], case['k'], 0.5, fused=True)
+    refutil.assert_bits(got, expected, exact=sys.platform == 'darwin')
 
 
 @pytest.mark.parametrize(('machine', 'expected'), [('arm64', True), ('aarch64', True), ('ARM64', True), ('x86_64', False), ('AMD64', False)])
@@ -481,9 +481,9 @@ def test_dbinom_fused_bits_match_r_4_6_2(cases: list[tuple[list[int], int, float
     refutil.assert_bits(got, [float.fromhex(v) for v in expected], exact=sys.platform == 'darwin')
 
 
-@refutil.linux_only
+@refutil.macos_only
 def test_gosh_random_subsets_global_seed(monkeypatch: pytest.MonkeyPatch, fits: dict[str, typing.Any]) -> None:
-    monkeypatch.setattr(metafopy.core.dbinom, 'FUSED', False)
+    monkeypatch.setattr(metafopy.core.dbinom, 'FUSED', True)
     ref = REF['gosh_random_global']
     metafopy.set_seed(99)
     check_gosh(metafopy.gosh(fits['r13'], subsets=100), ref, 'global seed')
