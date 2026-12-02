@@ -11,7 +11,6 @@ import pandas
 import pytest
 import refutil
 
-import audit.printdiff
 import metafopy
 import metafopy.datasets
 import metafopy.errors
@@ -95,11 +94,7 @@ def test_vif_mv_default(mv: metafopy.RMAMVResult) -> None:
 
 def test_vif_mv_table(mv: metafopy.RMAMVResult, mv_t: metafopy.RMAMVResult) -> None:
     out = metafopy.vif(mv, table=True)
-    check_vif(out, VIF['mv_table'], 'table', rtol=MV_RTOL)
-    # Decision of 2026-12-01 (task 7 of the pinned-oracle task list): the optimiser result moved by 9e-9 under the pin and the printed ci.ub sits on a
-    # rounding boundary, so the last printed digit may differ by one unit; any other printed difference still fails.
-    difference = audit.printdiff.first_difference(VIF['mv_table']['print'], str(out))
-    assert difference is None, difference
+    check_vif(out, VIF['mv_table'], 'table', rtol=MV_RTOL, text=True)
     # auditme: accept[literal-duplication] each test case spells out its own values, as the R script that generates the fixtures does
     check_table(out, ['estimate', 'se', 'zval', 'pval', 'ci.lb', 'ci.ub'])
     out_t = metafopy.vif(mv_t, table=True)
