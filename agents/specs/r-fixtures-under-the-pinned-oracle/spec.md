@@ -85,7 +85,8 @@ def test_every_fixture_was_written_under_the_pin(path: pathlib.Path) -> None:
    new value. Where R's new value is not reachable, or the cause is a defect in R or a package, stop and ask the operator.
 5. **Workflow.** See [Weekly workflow](#weekly-workflow).
 6. **Docs.** `src/tests/r/Dockerfile` from `rocker/r-ver:4.6.2`, installing the pin with `setup.R`; the README's regeneration section names the
-   runner, the pin and the drift check.
+   runner, the pin and the drift check. Amended 2026-12-02 by the operator: rocker links R to OpenBLAS, which `require_pin()` refuses, so the image
+   builds R 4.6.2 from source on rocker's base (`ubuntu:26.04`) with R's own reference BLAS and LAPACK.
 
 ### Failure groups
 
