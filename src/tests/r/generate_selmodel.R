@@ -12,6 +12,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "Rsolnp"))
 
 options(useFancyQuotes = FALSE)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -258,4 +260,5 @@ out$plot <- list(
 )
 
 dir.create("src/tests/reference/phase5", showWarnings = FALSE, recursive = TRUE)
+out$meta <- fixture_meta()
 write(toJSON(out, auto_unbox = TRUE, digits = NA, na = "null", null = "null", pretty = FALSE), "src/tests/reference/phase5/selmodel.json")

@@ -1,6 +1,9 @@
 # Installs the R side of the audit into a private library and writes the installed versions.
 #
-#   Rscript src/audit/r/setup.R <library-dir> <versions-json>
+#   Rscript src/audit/r/setup.R <library-dir> <versions-json> [<packages>]
+#
+# With <packages> (comma-separated names), only those packages and their recursive Depends, Imports and LinkingTo (from the CRAN index) are
+# installed, each at its pinned version, in the pin file's order: the fixture generators' packages are listed in src/tests/r/packages.txt.
 #
 # Every package is installed at the version pinned in src/audit/data/r-versions.json: metafor, metadat and gsl first, then each other package whose
 # installed version differs, in the pin file's order. R itself is not installed: `audit check-r` refuses a library that differs from the pin, and the
@@ -8,6 +11,7 @@
 args <- commandArgs(trailingOnly = TRUE)
 lib <- args[1]
 out <- args[2]
+subset <- if (length(args) >= 3 && nzchar(args[3])) strsplit(args[3], ",", fixed = TRUE)[[1]] else NULL
 here <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1]))
 dir.create(lib, recursive = TRUE, showWarnings = FALSE)
 .libPaths(c(lib, .libPaths()))
@@ -22,6 +26,25 @@ first <- c("metafor", "metadat", "gsl")
 shadow <- grepl("\\.[0-9]+$", names(pin)) & sub("\\.[0-9]+$", "", names(pin)) %in% names(pin)
 pin <- pin[!shadow]
 wanted <- c(intersect(first, names(pin)), setdiff(names(pin), first))
+if (!is.null(subset)) {
+  deps <- tools::package_dependencies(subset, db = available.packages(), which = c("Depends", "Imports", "LinkingTo"), recursive = TRUE)
+  needed <- unique(c(subset, unlist(deps)))
+  wanted <- wanted[wanted %in% needed]
+  for (p in setdiff(needed, c(names(pin), rownames(installed.packages(priority = "base"))))) cat("NOT IN PIN:", p, "\n")
+}
+# install each package after the packages it needs: install_version() below does not install dependencies, so on an empty library the pin file's
+# alphabetical order would put lme4 before Rcpp. Packages outside `wanted` (base ones) are ignored.
+direct <- tools::package_dependencies(wanted, db = available.packages(), which = c("Depends", "Imports", "LinkingTo"), recursive = FALSE)
+ordered <- character()
+seen <- character()
+visit <- function(p) {
+  if (p %in% seen) return(invisible())
+  seen <<- c(seen, p)  # marked before its dependencies, so a dependency cycle ends
+  for (d in intersect(direct[[p]], wanted)) visit(d)
+  ordered <<- c(ordered, p)
+}
+for (p in wanted) visit(p)
+wanted <- ordered
 installed_version <- function(p) {
   inst <- installed.packages(lib.loc = .libPaths())
   if (p %in% rownames(inst)) inst[p, "Version"] else NA_character_

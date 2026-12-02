@@ -13,6 +13,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "Rsolnp"))
 
 options(useFancyQuotes = FALSE, width = 200)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -146,4 +148,5 @@ out$profile_error <- tryCatch(
 )
 
 dir.create("src/tests/reference/phase6", showWarnings = FALSE, recursive = TRUE)
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase6/stepcon.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null")

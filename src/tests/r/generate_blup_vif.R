@@ -11,6 +11,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 lst <- function(r) list(pred = num(r$pred), se = num(r$se), pi_lb = num(r$pi.lb), pi_ub = num(r$pi.ub), slab = as.character(r$slab))
@@ -84,6 +86,6 @@ out$vif_bcg_reest   <- vifl(vif(res_bcg, reestimate = TRUE))
 out$vif_bcg_knha_table <- vifl(vif(rma(yi, vi, mods = ~ ablat + alloc + year, data = dat, test = "knha"), table = TRUE))
 out$vif_bcg_ee_reest <- vifl(vif(rma(yi, vi, mods = ~ ablat + alloc + year, data = dat, method = "EE"), reestimate = TRUE))
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), R = R.version.string)
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/extras/blup_vif.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/extras/blup_vif.json\n")

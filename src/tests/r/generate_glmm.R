@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "lme4"))
 
 options(useFancyQuotes = FALSE)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -16,11 +18,9 @@ num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 
 core <- function(expr) {
   warns <- character()
-  t0 <- proc.time()[["elapsed"]]
   res <- tryCatch(withCallingHandlers(expr, warning = function(w) { warns <<- c(warns, conditionMessage(w)); invokeRestart("muffleWarning") }),
                   error = function(e) conditionMessage(e))
   if (is.character(res)) return(list(error = res, warnings = warns))
-  elapsed <- proc.time()[["elapsed"]] - t0
   list(
     beta = num(res$beta), se = num(res$se), zval = num(res$zval), pval = num(res$pval), ci_lb = num(res$ci.lb), ci_ub = num(res$ci.ub),
     vb = num(res$vb), coef_names = rownames(res$beta),
@@ -31,7 +31,7 @@ core <- function(expr) {
     k = res$k, k_f = res$k.f, k_yi = res$k.yi, k_eff = res$k.eff, k_all = res$k.all, p = res$p, p_eff = res$p.eff, parms = res$parms,
     int_only = res$int.only, method = res$method, model = res$model,
     fit_ml = num(res$fit.stats$ML), yi = num(res$yi), vi = num(res$vi), X = num(res$X), slab = res$slab,
-    warnings = warns, elapsed = elapsed,
+    warnings = warns,
     print = printed(res), print_showfit = printed(res, showfit = TRUE)
   )
 }
@@ -106,7 +106,7 @@ out$errors <- list(
   too_many = err(rma.glmm(ai = tpos[1:2], bi = tneg[1:2], ci = cpos[1:2], di = cneg[1:2], data = bcg, measure = "OR", mods = ~ ablat + year))
 )
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), lme4 = as.character(packageVersion("lme4")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/phase3", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/phase3/glmm.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase3/glmm.json\n")

@@ -261,6 +261,10 @@
     ]
   },
   "meta": {
-    "R": "R version 4.6.2 (2026-10-29)"
+    "R": "4.6.2",
+    "R_platform": "aarch64-apple-darwin23",
+    "R_fma": "fused",
+    "R_blas": "libRblas.0.dylib",
+    "jsonlite": "2.0.0"
   }
 }

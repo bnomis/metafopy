@@ -6,6 +6,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 dat <- escalc(measure = "RR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = dat.bcg)
 dat$yi[3] <- NA
@@ -23,4 +25,5 @@ ls <- rma(yi, vi, mods = ~ablat, scale = ~year, data = dat)
 out$ls <- m(simulate(ls, nsim = 2, seed = 5))
 mv <- rma.mv(yi, vi, random = ~ 1 | district/school, data = dat.konstantopoulos2011)
 out$mv <- m(simulate(mv, nsim = 2, seed = 11))
+out$meta <- lapply(fixture_meta(), jsonlite::unbox)
 write_json(out, "src/tests/reference/phase7/simulate.json", digits = NA, pretty = TRUE)

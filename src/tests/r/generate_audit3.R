@@ -11,6 +11,8 @@ suppressPackageStartupMessages({
   library(clubSandwich)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "clubSandwich", "jsonlite", "Rsolnp"))
 
 options(useFancyQuotes = FALSE, width = 200)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -212,4 +214,5 @@ out$small <- list(
   meat = mat(rob$meat), cr = list(lb = num(predict(c1, newmods = 30)$cr.lb), ub = num(predict(c1, newmods = 30)$cr.ub), pi_lb = num(predict(c1, newmods = 30)$pi.lb))
 )
 
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase12/audit3.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null")

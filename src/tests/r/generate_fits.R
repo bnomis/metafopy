@@ -6,6 +6,9 @@
 #
 # Usage (from the repository root):  LC_ALL=C.UTF-8 Rscript src/tests/r/generate_fits.R
 
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "lme4", "Rsolnp"))
+
 src <- readLines("src/tests/r/generate_plots.R")
 eval(parse(text = src[seq_len(grep("^fforest.rma <- ", src)[1] - 1L)]))
 
@@ -154,7 +157,7 @@ errs <- list(
 )
 out$errors <- errs
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/phase7", showWarnings = FALSE)
 write_json(out, "src/tests/reference/phase7/fits.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase7/fits.json\n")

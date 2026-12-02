@@ -1,15 +1,18 @@
 name: R fixtures
 
-# Regenerates the R metafor reference fixtures and fails if they differ from
-# the committed ones. Run manually to check a pinned version, or weekly to see
-# whether the latest CRAN metafor changed any results.
+# Regenerates the R reference fixtures under the pinned library (src/audit/data/r-versions.json) and fails if they differ from the committed ones
+# beyond the tolerance of bin/fixture-drift.py. Run manually to check the pin, or weekly to see whether the newest CRAN metafor changed any results.
 
 on:
   workflow_dispatch:
     inputs:
       metafor_version:
-        description: "metafor version to install (empty = latest CRAN)"
-        default: "5.2-1"
+        description: "metafor version to install instead of the pinned one (empty = the pin)"
+        default: ""
+      upload_fixtures:
+        description: "upload the regenerated fixtures as an artifact and skip the drift check (to replace the committed fixtures)"
+        type: boolean
+        default: false
   schedule:
     - cron: "0 6 * * 1"
 
@@ -22,36 +25,78 @@ permissions:
 
 jobs:
   regenerate:
-    # the committed fixtures were made with R 4.3.3 on arm64: R's density() changed in 4.4.0, and dbinom()'s last bit differs between arm64
-    # (fused multiply-add) and x86_64, so another R version or architecture changes results that no metafor release changed
-    runs-on: ubuntu-24.04-arm
+    # the pin records R's version, platform and that R used fused multiply-add: dbinom()'s last bit differs between arm64 (fused) and x86_64, R's
+    # density() changed in 4.4.0, and optimiser-driven results differ at 1e-6 to 1e-3 between macOS and Linux arm64, so another R version or
+    # platform changes results that no package release changed. macos-26 is the newest arm64 macOS label (R_platform in the pin is macOS arm64)
+    runs-on: macos-26
+    env:
+      METAFOPY_AUDIT_RLIB: ${{ github.workspace }}/.audit/Rlib
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+      - name: Read the pinned R version
+        id: pin
+        run: echo "r_version=$(python3 -c "import json; print(json.load(open('src/audit/data/r-versions.json'))['R'])")" >> "$GITHUB_OUTPUT"
       - uses: r-lib/actions/setup-r@v2
         with:
-          r-version: "4.3.3"
-          use-public-rspm: true
+          r-version: ${{ steps.pin.outputs.r_version }}
       - name: Install system libraries
-        run: sudo apt-get update && sudo apt-get install -y libgsl-dev
-      - name: Install R packages
+        run: |
+          brew install gsl pkg-config harfbuzz fribidi freetype libpng libtiff jpeg-turbo gettext
+          # data.table includes libintl.h, which Homebrew's gettext keeps outside the compiler's default search path
+          prefix=$(brew --prefix gettext)
+          printf 'CPPFLAGS += -I%s/include\nLDFLAGS += -L%s/lib -lintl\n' "$prefix" "$prefix" > "$RUNNER_TEMP/Makevars"
+          echo "R_MAKEVARS_USER=$RUNNER_TEMP/Makevars" >> "$GITHUB_ENV"
+      - name: Restore the R library
+        id: rlib
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: .audit/Rlib
+          key: rlib-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/audit/data/r-versions.json', 'src/tests/r/packages.txt') }}
+      - name: Install the pinned R packages
+        run: |
+          packages=$(paste -sd, src/tests/r/packages.txt)
+          set -o pipefail
+          Rscript src/audit/r/setup.R "$METAFOPY_AUDIT_RLIB" "$RUNNER_TEMP/r-versions.json" "$packages" | tee "$RUNNER_TEMP/setup.log"
+          if grep -q '^NOT INSTALLED' "$RUNNER_TEMP/setup.log"; then
+            echo "::error::setup.R left pinned packages uninstalled"
+            exit 1
+          fi
+      # a library that failed to complete is not saved: the key would then serve a broken library to every later run
+      - name: Save the R library
+        if: steps.rlib.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: .audit/Rlib
+          key: ${{ steps.rlib.outputs.cache-primary-key }}
+      # the schedule (and a run with metafor_version empty and no input) uses the newest CRAN metafor, to see what a release changes; a manual run
+      # with the default input checks the pin itself
+      - name: Install the newest CRAN metafor
+        if: github.event_name == 'schedule'
+        run: |
+          Rscript -e '.libPaths(c(Sys.getenv("METAFOPY_AUDIT_RLIB"), .libPaths())); install.packages("metafor", lib = Sys.getenv("METAFOPY_AUDIT_RLIB"), repos = "https://cloud.r-project.org")'
+          echo "METAFOPY_FIXTURES_UNPINNED=metafor" >> "$GITHUB_ENV"
+      - name: Install a chosen metafor version
+        if: github.event_name == 'workflow_dispatch' && inputs.metafor_version != ''
         env:
           METAFOR_VERSION: ${{ inputs.metafor_version }}
         run: |
-          Rscript -e 'install.packages(c("remotes", "jsonlite", "metadat", "gsl", "mvtnorm", "CompQuadForm"))'
-          Rscript -e 'v <- Sys.getenv("METAFOR_VERSION"); if (nzchar(v)) remotes::install_version("metafor", version = v, upgrade = "never") else install.packages("metafor")'
-      - run: Rscript src/tests/r/export_datasets.R
-      - run: Rscript src/tests/r/generate_fixtures.R
-      - run: Rscript src/tests/r/generate_extras.R
-      - run: Rscript src/tests/r/generate_escalc.R
-      - run: Rscript src/tests/r/generate_rma_uni_help.R
-      - run: Rscript src/tests/r/generate_blup_vif.R
-      - run: Rscript src/tests/r/generate_transf.R
-      - run: Rscript src/tests/r/generate_diagnostics.R
-      - run: Rscript src/tests/r/generate_bias.R
-      - run: Rscript src/tests/r/generate_plots.R
-      # the same metafor release gives slightly different numbers on another platform or R version, so compare under the tests' tolerance, not exactly
+          Rscript -e '.libPaths(c(Sys.getenv("METAFOPY_AUDIT_RLIB"), .libPaths())); remotes::install_version("metafor", version = Sys.getenv("METAFOR_VERSION"), lib = Sys.getenv("METAFOPY_AUDIT_RLIB"), upgrade = "never")'
+          echo "METAFOPY_FIXTURES_UNPINNED=metafor" >> "$GITHUB_ENV"
+      - name: Regenerate every fixture
+        run: bin/regenerate-fixtures.sh
+      # CRAN's R (reference BLAS) is only on this runner, so the committed fixtures are made here: run with upload_fixtures, download the artifact
+      - name: Upload the regenerated fixtures
+        if: inputs.upload_fixtures
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: fixtures
+          path: |
+            src/tests/reference
+            src/metafopy/datasets/data
+      # the same package versions give slightly different numbers on another platform, so compare under the tests' tolerance, not exactly
       - name: Fail on fixture drift
+        if: ${{ !inputs.upload_fixtures }}
         run: |
           git diff --stat -- src/tests/reference src/metafopy/datasets/data
           python3 bin/fixture-drift.py src/tests/reference src/metafopy/datasets/data

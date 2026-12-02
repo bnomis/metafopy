@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "lme4", "survival", "Epi"))
 
 options(useFancyQuotes = FALSE)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -98,8 +100,7 @@ out$ignored <- list(
   um = core(b2(bsub, model = "UM.FS", method = "FE", control = list(optimizer = "clogistic")))
 )
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), survival = as.character(packageVersion("survival")),
-                 Epi = as.character(packageVersion("Epi")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/phase9", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/phase9/glmm_clogit.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase9/glmm_clogit.json\n")

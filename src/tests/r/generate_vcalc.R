@@ -11,6 +11,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "Matrix"))
 
 options(useFancyQuotes = FALSE)
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
@@ -412,7 +414,7 @@ out$errors_blsplit <- list(
   cluster_length = err(blsplit(V4, 1:3))
 )
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), metadat = as.character(packageVersion("metadat")), Matrix = as.character(packageVersion("Matrix")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/phase4", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/phase4/vcalc.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase4/vcalc.json\n")

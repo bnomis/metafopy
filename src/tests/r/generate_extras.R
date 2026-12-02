@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 core <- function(res) list(
@@ -57,6 +59,6 @@ out$predict_fitted <- list(pred = num(pf$pred), pi_lb = num(pf$pi.lb))
 ci <- confint(rma(yi, vi, mods = ~ ablat, data = dat, test = "knha"), fixed = TRUE, random = FALSE)
 out$confint_fixed_knha <- list(estimate = num(ci$fixed[, "estimate"]), ci_lb = num(ci$fixed[, "ci.lb"]), ci_ub = num(ci$fixed[, "ci.ub"]))
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), R = R.version.string)
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/extras/rma_uni.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/extras/rma_uni.json\n")

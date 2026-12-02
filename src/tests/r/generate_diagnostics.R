@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 options(useFancyQuotes = FALSE)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -194,6 +196,6 @@ out$gosh_random_mods <- gsh(r13m, subsets = 200, seed = 7)
 set.seed(99)
 out$gosh_random_global <- gsh(r13, subsets = 100)
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), R = R.version.string)
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase2/diagnostics.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase2/diagnostics.json\n")

@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "numDeriv"))
 
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 mat <- function(x) {
@@ -124,7 +126,7 @@ out$ber_un_fixrho_cvvc <- fit(br(struct = "UN", rho = 0.5, cvvc = TRUE))
 out$ber_ar_cvvc_true <- fit(br(struct = "AR", cvvc = TRUE))
 out$ber_diag_cvvc_true <- fit(br(struct = "DIAG", cvvc = TRUE))
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), numDeriv = as.character(packageVersion("numDeriv")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/extras", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/extras/rma_mv_extras.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/extras/rma_mv_extras.json\n")

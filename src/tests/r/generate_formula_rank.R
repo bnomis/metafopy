@@ -10,6 +10,8 @@ suppressPackageStartupMessages({
   library(jsonlite)
   library(metafor)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 options(useFancyQuotes = FALSE)
 
@@ -71,7 +73,7 @@ out$ls$alpha_se <- as.numeric(ls_res$fit$se.alpha)
 
 out$data <- as.list(dat)
 out$data_ls <- as.list(dat_ls)
-out$meta <- list(R = R.version.string, metafor = as.character(packageVersion("metafor")))
+out$meta <- fixture_meta()
 dir.create("src/tests/reference", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/formula_rank.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/formula_rank.json\n")

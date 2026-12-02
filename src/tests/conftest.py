@@ -7,6 +7,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 import matplotlib
 import matplotlib.pyplot
+import pinned_oracle_xfails
 import pytest
 
 import metafopy.effects.measures
@@ -14,6 +15,16 @@ import metafopy.printing
 
 # draw plots without a display (and make the images of test_plots_image.py reproducible)
 matplotlib.use('Agg')
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Mark the tests listed in ``pinned_oracle_xfails.py`` as expected failures, naming the task that fixes each."""
+    for item in items:
+        task = pinned_oracle_xfails.EXPECTED_FAILURES.get(item.nodeid.removeprefix('src/tests/'))
+        if task is not None:
+            item.add_marker(
+                pytest.mark.xfail(strict=True, reason=f'fixtures regenerated under the pinned oracle; fixed by tasks-1.md Task {task}'),
+            )
 
 
 @pytest.fixture(autouse=True)

@@ -12,6 +12,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "mvtnorm", "gsl"))
 
 num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 
@@ -213,6 +215,6 @@ run("bcg_include", "RR", bcg, list(include = c(rep(TRUE, 5), FALSE, rep(TRUE, 7)
 run("bcg_flip", "RR", bcg, list(flip = c(TRUE, FALSE, TRUE, rep(FALSE, 10))))
 run("bcg_flip_numeric", "RR", bcg, list(flip = c(-1, 1, 2, rep(1, 10))))
 
-payload <- list(meta = list(metafor = as.character(packageVersion("metafor")), R = R.version.string), cases = cases)
+payload <- list(meta = fixture_meta(), cases = cases)
 writeLines(toJSON(payload, auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = FALSE), "src/tests/reference/escalc/escalc.json")
 cat("wrote", length(cases), "cases\n")

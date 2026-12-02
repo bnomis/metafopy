@@ -10,6 +10,7 @@ root <- normalizePath(file.path(script_dir, "..", "..", ".."))
 source(file.path(root, "src", "audit", "r", "common.R"))
 suppressPackageStartupMessages(library(metafor))
 suppressPackageStartupMessages(library(metadat))
+source(file.path(root, "src", "tests", "r", "common.R"))
 
 pinned <- read_json(file.path(root, "src", "audit", "data", "r-versions.json"))
 installed <- list(R = paste(R.version$major, R.version$minor, sep = "."), metafor = packageDescription("metafor")$Version)
@@ -18,6 +19,8 @@ for (nm in names(installed)) {
     stop(sprintf("%s %s is installed but src/audit/data/r-versions.json pins %s", nm, installed[[nm]], pinned[[nm]]), call. = FALSE)
   }
 }
+
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 # id = R text. Tasks 4 to 6 of agents/tasks/direct-tests-for-the-audit-harness/tasks-1.md add the cases each open candidate names.
 snippets <- list(
@@ -219,6 +222,6 @@ record <- function(id, text) {
 
 records <- lapply(names(snippets), function(id) record(id, snippets[[id]]))
 names(records) <- names(snippets)
-doc <- list(meta = list(R = R.version.string, R_major = R.version$major, R_minor = R.version$minor, metafor = installed$metafor), snippets = records)
+doc <- list(meta = c(fixture_meta(), list(R_major = R.version$major, R_minor = R.version$minor)), snippets = records)
 dir.create(file.path(root, "src", "tests", "reference", "audit"), showWarnings = FALSE, recursive = TRUE)
 write_json(doc, file.path(root, "src", "tests", "reference", "audit", "snippets.json"))

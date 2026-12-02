@@ -1,7 +1,7 @@
 # R fixtures under the pinned oracle
 
 **Version:** 1.0
-**Status:** proposed
+**Status:** implemented
 **Date:** 2026-11-30
 **Review page:** https://claude.ai/artifact/1TZy2q915we6B2EfKmQWY8
 
@@ -24,7 +24,7 @@ Found on 2026-11-30 while fixing the failed run 46366811017 of `.github/workflow
 - The audit's oracle has been pinned since 2026-11-03 ([R oracle pin](../r-oracle-pin/spec.md)): R 4.6.2 for aarch64 with fused multiply-add and
   every package version in `src/audit/data/r-versions.json` (metafor 5.2-1, metadat 1.6-0, gsl 2.1-9, mvtnorm 1.4-2, lme4 2.1-0, Rsolnp 2.0.1, ...),
   installed into `.audit/Rlib` by `src/audit/r/setup.R`.
-- Regenerating every fixture under that pin on the development Mac (2026-11-30; every generator succeeded, about 13 minutes in all, 5 of them
+- Regenerating every fixture under that pin on the development Mac (2026-11-30; every generator but `generate_audit4_numerics.R` succeeded - corrected 2026-11-30, see tasks-1.md Task 4 - about 13 minutes in all, 5 of them
   `generate_moura.R`) changed 83 files beyond the tolerance. The test files that read a changed fixture then gave 49 failures in 8,308 tests; all
   49 pass on the committed fixtures. They fall into the groups in [Failure groups](#failure-groups).
 - A trial run of the workflow on R 4.3.3 for arm64 (`522fe2f`) matched the GOSH densities and dbinom strings but not the escalc cases: the newest
@@ -109,7 +109,9 @@ array's largest magnitude, and a `#RRGGBB` colour may differ by one in each chan
 
 ### Weekly workflow
 
-- Runner `ubuntu-24.04-arm` (arm64 fuses `a*b + c` as the pin's R does; shown by the trial run); R from `r-lib/actions/setup-r` at the pin's
+- Runner: `macos-26` (arm64 macOS, the newest label), the pin's platform (amended 2026-12-01, tasks-1.md Task 12: on `ubuntu-24.04-arm` the same pinned library drifted from the
+  macOS fixtures in optimiser-driven results and printouts). Amended again 2026-12-01 by the operator: the oracle is CRAN's R with R's reference BLAS; the development Mac's
+  pinned R had been Homebrew's with OpenBLAS 0.3.34, which nothing recorded. Fixtures are generated on the runner (tasks-1.md Task 12); R from `r-lib/actions/setup-r` at the pin's
   version.
 - The library is installed with `setup.R` from the pin, restricted to the packages the generators load and their dependencies, and cached by
   `actions/cache@v6.1.0` keyed on the hash of `r-versions.json`.
@@ -131,4 +133,4 @@ array's largest magnitude, and a `#RRGGBB` colour may differ by one in each chan
 
 - R and the packages pinned in `src/audit/data/r-versions.json`; no new package.
 - GitHub Actions: `r-lib/actions/setup-r@v2` (as the workflow already uses), `actions/cache@v6.1.0` (newest release, 2026-06-26; Dependabot moves
-  the tag), the `ubuntu-24.04-arm` runner.
+  the tag), an arm64 macOS runner.

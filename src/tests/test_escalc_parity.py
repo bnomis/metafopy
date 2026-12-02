@@ -78,5 +78,5 @@ def test_escalc_matches_metafor(name: str) -> None:
     # and session, so that warning is checked separately (test_escalc.py)
     raw = case.get('warnings', [])
     expected_warnings = [w for w in ([raw] if isinstance(raw, str) else raw) if 'unusually large' not in w]
-    got = [str(w.message) for w in caught if 'unusually large' not in str(w.message) and 'tetrachoric' not in str(w.message)]
+    got = [str(w.message) for w in caught if 'unusually large' not in str(w.message)]
     assert bool(expected_warnings) == bool(got), (expected_warnings, got)

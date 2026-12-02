@@ -13,6 +13,8 @@ suppressPackageStartupMessages({
   library(GLMMadaptive)
   library(glmmTMB)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "GLMMadaptive", "glmmTMB", "lme4"))
 
 options(useFancyQuotes = FALSE)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -20,11 +22,9 @@ num <- function(x) if (is.null(x)) NULL else unname(as.vector(x))
 
 core <- function(expr) {
   warns <- character()
-  t0 <- proc.time()[["elapsed"]]
   res <- tryCatch(withCallingHandlers(suppressMessages(expr), warning = function(w) { warns <<- c(warns, conditionMessage(w)); invokeRestart("muffleWarning") }),
                   error = function(e) conditionMessage(e))
   if (is.character(res)) return(list(error = res, warnings = I(warns)))
-  elapsed <- proc.time()[["elapsed"]] - t0
   list(
     beta = num(res$beta), se = num(res$se), zval = num(res$zval), pval = num(res$pval), ci_lb = num(res$ci.lb), ci_ub = num(res$ci.ub),
     vb = num(res$vb), coef_names = rownames(res$beta),
@@ -35,7 +35,7 @@ core <- function(expr) {
     k = res$k, k_f = res$k.f, k_yi = res$k.yi, k_eff = res$k.eff, k_all = res$k.all, p = res$p, p_eff = res$p.eff, parms = res$parms,
     int_only = res$int.only, method = res$method, model = res$model,
     fit_ml = num(res$fit.stats$ML), yi = num(res$yi), vi = num(res$vi), X = num(res$X), slab = res$slab,
-    warnings = I(warns), elapsed = elapsed,
+    warnings = I(warns),
     print = printed(res), print_showfit = printed(res, showfit = TRUE)
   )
 }
@@ -112,8 +112,7 @@ err <- function(expr) tryCatch({ expr; NULL }, error = function(e) conditionMess
 out$errors <- list(bad_package = err(b2(model = "UM.FS", control = list(package = "nlme"))))
 out$partial <- core(b2(model = "UM.FS", control = list(package = "glmmT")))
 
-out$meta <- list(metafor = as.character(packageVersion("metafor")), GLMMadaptive = as.character(packageVersion("GLMMadaptive")),
-                 glmmTMB = as.character(packageVersion("glmmTMB")), R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference/phase8", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/phase8/glmm_packages.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/phase8/glmm_packages.json\n")

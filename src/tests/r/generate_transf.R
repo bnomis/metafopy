@@ -13,6 +13,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 num <- function(x) if (is.null(x)) NULL else enc(unname(as.vector(x)))
 
@@ -207,7 +209,7 @@ sumcases$zcor$ztor <- pick(summary(dat, transf = transf.ztor))
 sumcases$zcor$ztor_int <- pick(summary(dat, transf = transf.ztor.int, targs = 0.05))
 
 out <- list(cases = cases, summary = sumcases,
-            meta = list(metafor = as.character(packageVersion("metafor")), R = R.version.string))
+            meta = fixture_meta())
 dir.create("src/tests/reference/extras", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/extras/transf.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/extras/transf.json (", length(cases), " transf cases)\n", sep = "")

@@ -9,6 +9,8 @@ suppressPackageStartupMessages({
   library(metadat)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "Rsolnp"))
 
 options(useFancyQuotes = FALSE, width = 200)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -149,4 +151,5 @@ out$forest <- list(
 )
 invisible(suppressMessages(untrace("text.default", where = asNamespace("graphics"))))
 
+out$meta <- fixture_meta()
 write(toJSON(out, auto_unbox = TRUE, digits = NA, na = "null"), "src/tests/reference/phase12/audit4_plots.json")

@@ -955,55 +955,103 @@ PERM_CASES: dict[str, tuple[str, str, dict[str, typing.Any]]] = {
 }
 
 
+def perm_p_atol(case: str) -> float:
+    """Permutation p-values may differ from R's by one permutation in the case the pinned R's Hessian noise moves.
+
+    Under the pinned R 4.6.2 the numDeriv Hessian varies by about 6e-4 relative between fits 1e-9 apart, which changes which permuted fits R drops
+    (712 undropped permutations of 720 in the exact case, 709 before) and so the p-values of the ``both`` case by 1/``iter`` (operator-requested decision
+    of 2026-12-01, Task 7 of agents/tasks/r-fixtures-under-the-pinned-oracle/tasks-1.md).
+    """
+    return 1.0 / PERM_CASES[case][2]['iter'] if case == 'both' else 0.0
+
+
+def close_perm(actual: typing.Any, expected: typing.Any, what: str, rtol: float, atol: float, max_drops: int = 2) -> None:
+    """Compare permutation statistics row by row, letting the pinned R drop up to ``max_drops`` more permuted fits than metafopy does.
+
+    Which permuted fits R drops follows its Hessian noise (see ``perm_p_atol``); the rows it keeps must match in order, and R then ends with the
+    permutations that metafopy has not reached.
+    """
+    a = numpy.atleast_2d(numpy.asarray(actual, dtype=float).T).T
+    e = numpy.atleast_2d(numpy.asarray(expected, dtype=float).T).T
+    i = j = drops = 0
+    while j < len(e) and i < len(a):
+        if numpy.allclose(a[i], e[j], rtol=rtol, atol=atol, equal_nan=True):
+            i += 1
+            j += 1
+        else:
+            drops += 1
+            assert drops <= max_drops, f'{what}: row {i} of metafopy matches no row of R after {max_drops} dropped permutations'
+            i += 1
+    assert j >= len(e) - max_drops, f'{what}: only {j} of {len(e)} rows of R matched'
+
+
 @pytest.mark.parametrize('case', sorted(PERM_CASES))
 def test_permutest(case: str) -> None:
     name, key, kwargs = PERM_CASES[case]
     pt = any_permutest(PERM_FITS[name](), **kwargs)
     assert isinstance(pt, metafopy.methods.ls_permutest.LSPermutestResult)
     ref = REF[name][key]
+    atol_p = perm_p_atol(case)
     # p-values of a skipped part come from the model fit (optimizer precision), the others are proportions of permutations
     tol_beta = OPT if pt.skip_beta else 1e-8
     tol_alpha = PERM_ALPHA if pt.skip_alpha else 1e-8
-    refutil.close(pt.pval, ref['pval'], f'{case} pval', rtol=tol_beta, atol=1e-8)
-    refutil.close(pt.QMp, ref['QMp'], f'{case} QMp', rtol=tol_beta, atol=1e-8)
+    refutil.close(pt.pval, ref['pval'], f'{case} pval', rtol=tol_beta, atol=max(1e-8, atol_p))
+    refutil.close(pt.QMp, ref['QMp'], f'{case} QMp', rtol=tol_beta, atol=max(1e-8, atol_p))
     refutil.close(pt.QM, ref['QM'], f'{case} QM', rtol=OPT, atol=1e-7)
     assert pt.skip_beta == ref['skip_beta']
     assert pt.skip_alpha == ref['skip_alpha']
     refutil.close([pt.exact_iter, pt.Z_exact_iter], [ref['exact_iter'], ref['Z_exact_iter']], f'{case} exact iter')
     if case != 'px2':
-        refutil.close(pt.pval_alpha, ref['pval_alpha'], f'{case} pval_alpha', rtol=tol_alpha, atol=1e-8)
+        refutil.close(pt.pval_alpha, ref['pval_alpha'], f'{case} pval_alpha', rtol=tol_alpha, atol=max(1e-8, atol_p))
     if ref['QSp'] is not None:
-        refutil.close(pt.QSp, ref['QSp'], f'{case} QSp', rtol=tol_alpha, atol=1e-8)
+        refutil.close(pt.QSp, ref['QSp'], f'{case} QSp', rtol=tol_alpha, atol=max(1e-8, atol_p))
     if not pt.skip_beta:
-        refutil.close(pt.QM_perm, ref['QM_perm'], f'{case} QM_perm', rtol=OPT, atol=1e-6)
-        refutil.close(pt.zval_perm.to_numpy().ravel(), flat(ref['zval_perm']), f'{case} zval_perm', rtol=OPT, atol=1e-6)
+        close_perm(pt.QM_perm, flat(ref['QM_perm']), f'{case} QM_perm', rtol=OPT, atol=1e-6, max_drops=2 if case == 'both' else 0)
+        close_perm(
+            pt.zval_perm.to_numpy(),
+            numpy.asarray(flat(ref['zval_perm'])).reshape(pt.zval_perm.shape),
+            f'{case} zval_perm',
+            rtol=OPT,
+            atol=1e-6,
+            max_drops=2 if case == 'both' else 0,
+        )
     if not pt.skip_alpha:
-        refutil.close(pt.QS_perm, ref['QS_perm'], f'{case} QS_perm', rtol=PERM_ALPHA, atol=1e-6)
-        refutil.close(pt.zval_alpha_perm.to_numpy().ravel(), flat(ref['zval_alpha_perm']), f'{case} zval_alpha_perm', rtol=PERM_ALPHA, atol=1e-6)
+        close_perm(pt.QS_perm, flat(ref['QS_perm']), f'{case} QS_perm', rtol=PERM_ALPHA, atol=1e-6, max_drops=2 if case == 'both' else 0)
+        close_perm(
+            pt.zval_alpha_perm.to_numpy(),
+            numpy.asarray(flat(ref['zval_alpha_perm'])).reshape(pt.zval_alpha_perm.shape),
+            f'{case} zval_alpha_perm',
+            rtol=PERM_ALPHA,
+            atol=1e-6,
+            max_drops=2 if case == 'both' else 0,
+        )
 
 
 PRINTED_DECIMAL = re.compile(r'-?\d+\.\d+')
+SIGNIF_STARS = re.compile(r'(?<=\d)[ ]+(?:\*{1,3}|\.)[ ]*$', re.MULTILINE)
 
 
-def same_loose(actual: str, expected: str) -> bool:
+def same_loose(actual: str, expected: str, atol: float = 2.5e-3, stars: bool = True) -> bool:
     """Printed output agrees up to the numbers, which may differ by a few units in the third decimal.
 
     The scale part of ``bcg_ablat`` is only identified to about 1e-4, so the last printed digit depends on the BLAS in use.
     """
     a_text = refutil.r_print(actual).strip()
     e_text = refutil.r_print(expected).strip()
+    if not stars:  # a permutation p-value one permutation away can fall on the other side of a significance level
+        a_text, e_text = (SIGNIF_STARS.sub('', text) for text in (a_text, e_text))
     if PRINTED_DECIMAL.sub('#', a_text) != PRINTED_DECIMAL.sub('#', e_text):
         return False
     a_nums = [float(x) for x in PRINTED_DECIMAL.findall(a_text)]
     e_nums = [float(x) for x in PRINTED_DECIMAL.findall(e_text)]
-    return bool(numpy.allclose(a_nums, e_nums, rtol=2e-3, atol=2.5e-3))
+    return bool(numpy.allclose(a_nums, e_nums, rtol=2e-3, atol=atol))
 
 
 @pytest.mark.parametrize('case', ['both', 'beta', 'alpha', 't', 'int_scale'])
 def test_permutest_print(case: str) -> None:
     name, key, kwargs = PERM_CASES[case]
     pt = any_permutest(PERM_FITS[name](), **kwargs)
-    assert same_loose(str(pt), REF[name][key]['print'])
+    assert same_loose(str(pt), REF[name][key]['print'], atol=max(2.5e-3, 1.01 * perm_p_atol(case)), stars=case != 'both')
 
 
 def test_permutest_exact_iter_and_exact() -> None:
@@ -1018,7 +1066,7 @@ def test_permutest_exact_iter_and_exact() -> None:
     # where both succeed the statistics agree, so the p-values agree up to the share of dropped permutations
     expected = numpy.array([[numpy.nan if v is None else v for v in row] for row in ref['zval_perm']])
     ok = ~numpy.isnan(expected).any(axis=1)
-    assert int(ok.sum()) == 709
+    assert 709 <= int(ok.sum()) <= 715  # the Hessian noise of the pinned R moves how many permuted fits it drops (decision of 2026-12-01, Task 7)
     refutil.close(pt.zval_perm.to_numpy()[ok].ravel(), expected[ok].ravel().tolist(), 'exact zval_perm', rtol=OPT, atol=1e-6)
     refutil.close(pt.pval, ref['pval'], 'exact pval', rtol=0, atol=11 / 720)
     refutil.close(pt.QMp, ref['QMp'], 'exact QMp', rtol=0, atol=11 / 720)

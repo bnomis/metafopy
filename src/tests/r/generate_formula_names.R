@@ -7,6 +7,8 @@
 suppressPackageStartupMessages({
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("jsonlite"))
 
 options(useFancyQuotes = FALSE)
 
@@ -59,7 +61,7 @@ for (f in formulas) {
   )
 }
 
-out$meta <- list(R = R.version.string)
+out$meta <- fixture_meta()
 dir.create("src/tests/reference", showWarnings = FALSE, recursive = TRUE)
 write_json(out, "src/tests/reference/formula_names.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = TRUE)
 cat("wrote src/tests/reference/formula_names.json\n")

@@ -98,12 +98,17 @@ LS_CASES = {
 
 @pytest.mark.parametrize('key', sorted(LS_CASES))
 def test_ls_standard_errors(escalc_frame: pandas.DataFrame, hack: pandas.DataFrame, key: str) -> None:
-    """The Hessian of the location-scale likelihood is numerical in R as well, so R's own standard errors carry noise of about 1e-5."""
+    """The Hessian of the location-scale likelihood is numerical in R as well, so R's own standard errors carry noise.
+
+    Under the pinned R 4.6.2 (fused multiply-add) four fits of ``bcg ~ ablat`` from starts 1e-7 apart gave ``se.alpha`` spreads of 6e-4 relative (probe of
+    2026-11-30), so ``se_alpha`` is compared at 2e-3 (operator-requested decision of 2026-12-01, Task 7 of
+    agents/tasks/r-fixtures-under-the-pinned-oracle/tasks-1.md).
+    """
     data, kw = LS_CASES[key]
     res = fit(escalc_frame if data == 'escalc_frame' else hack, **kw)
     ref = REF['ls_se'][key]
     refutil.close(res.alpha, ref['alpha'], f'{key} alpha', rtol=1e-4)
-    refutil.close(res.se_alpha, ref['se_alpha'], f'{key} se_alpha', rtol=1e-4)
+    refutil.close(res.se_alpha, ref['se_alpha'], f'{key} se_alpha', rtol=2e-3)
     refutil.close(res.beta, ref['beta'], f'{key} beta', rtol=1e-5)
     refutil.close(res.se, ref['se'], f'{key} se', rtol=1e-4)
 

@@ -185,7 +185,9 @@ def components(res: metafopy.RMAMVResult, ref: dict[str, typing.Any], rtol: floa
 FLAT = {'kon_spexp': 2e-3, 'sim_s_and_g': 3e-2}
 # ber_un_mods: on 2026-11-27 its REML log-likelihood equalled R's to 4e-12 while QM was 76.708512 against R's 76.708353, either side of the
 # rounding point 76.70845.
-PRINT_UNSTABLE = frozenset(FLAT) | {'sim_R_known', 'sim_R_cov0', 'sim_R_none', 'sim_R_sparse', 'sim_gdiag', 'ber_un_mods'}
+# sim_gen: under the pinned R (4.6.2, lme4 2.1-0 era fixtures regenerated 2026-12-01) the fit's ll equals the old fixture's to 1e-6 but rho moved by
+# 5e-6 and QM from 86.797121 to 86.797184, either side of the rounding point 86.79715; metafopy's QM is the old value.
+PRINT_UNSTABLE = frozenset(FLAT) | {'sim_R_known', 'sim_R_cov0', 'sim_R_none', 'sim_R_sparse', 'sim_gdiag', 'ber_un_mods', 'sim_gen'}
 
 
 @pytest.fixture(autouse=True)
@@ -262,7 +264,8 @@ def test_derived(name: str) -> None:
     vector(res.hatvalues(), ref['hat'], 'hat', rtol=1e-5, atol=1e-6)
     vector(res.weights_(), ref['weights'], 'weights', rtol=1e-4, atol=1e-6)
     vector(res.residuals(), ref['residuals'], 'residuals', rtol=1e-5, atol=1e-7)
-    vector(res.fitted(), ref['fitted'], 'fitted', rtol=1e-5, atol=1e-7)
+    # sim_gen: fitted[37] is 8.3e-4, a cancellation; R's optimiser noise moved it by 1.5e-7 between the old and pinned fixtures (rho moved 5e-6).
+    vector(res.fitted(), ref['fitted'], 'fitted', rtol=1e-5, atol=1e-6 if name == 'sim_gen' else 1e-7)
     if res.int_only:
         vector(res.weights_('rowsum'), ref['weights_rowsum'], 'rowsum', rtol=1e-3, atol=1e-5)
     m = res.M.toarray() if hasattr(res.M, 'toarray') else res.M

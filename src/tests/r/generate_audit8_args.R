@@ -6,6 +6,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite", "Rsolnp"))
 
 num <- function(x) unname(as.vector(x))
 out <- list()
@@ -90,4 +92,5 @@ out$rcalc_args <- list(dat = rc1$dat, V = unname(as.matrix(rc1$V)), names = name
 pm <- pairmat(res, btt = "alloc", fixed = TRUE)
 out$pairmat_fixed <- list(rows = rownames(pm), values = unname(as.matrix(pm)))
 
+out$meta <- fixture_meta()
 write(toJSON(out, auto_unbox = TRUE, digits = NA, na = "null"), "src/tests/reference/phase7/audit8_args.json")

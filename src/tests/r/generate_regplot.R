@@ -7,6 +7,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 pdf(NULL, width = 7, height = 7)
 dat <- escalc(measure = "RR", ai = tpos, bi = tneg, ci = cpos, di = cneg, data = dat.bcg)
@@ -29,4 +31,5 @@ xs <- seq(min(dat$ablat) - 0.04 * diff(range(dat$ablat)), max(dat$ablat) + 0.04 
 p <- predict(res, newmods = xs)
 out$band <- list(sum_pred = sum(p$pred), sum_ci_lb = sum(p$ci.lb), sum_ci_ub = sum(p$ci.ub), sum_pi_lb = sum(p$pi.lb), sum_pi_ub = sum(p$pi.ub),
                  first = list(pred = p$pred[1], ci_lb = p$ci.lb[1], pi_ub = p$pi.ub[1]))
+out$meta <- fixture_meta()
 write(toJSON(out, auto_unbox = TRUE, digits = NA, na = "null"), "src/tests/reference/phase2/regplot.json")

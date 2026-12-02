@@ -10,6 +10,8 @@ suppressPackageStartupMessages({
   library(metafor)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "jsonlite"))
 
 options(width = 200)
 num <- function(x) unname(as.vector(x))
@@ -149,4 +151,5 @@ Rn <- matrix(c(1, .5, .4, .3,
 out$nearpd <- list(R = mat(Rn), fit = suppressMessages(fit(matreg(1, 2:4, R = Rn, n = 100, nearpd = TRUE))),
                    error = tryCatch(matreg(1, 2:4, R = Rn, n = 100), error = function(e) conditionMessage(e)))
 
+out$meta <- fixture_meta()
 write(toJSON(out, auto_unbox = TRUE, digits = NA, na = "null"), "src/tests/reference/phase7/matreg.json")

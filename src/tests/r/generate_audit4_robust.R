@@ -13,6 +13,8 @@ suppressPackageStartupMessages({
   library(clubSandwich)
   library(jsonlite)
 })
+source("src/tests/r/common.R")
+require_pin(c("metafor", "metadat", "clubSandwich", "jsonlite", "lme4"))
 
 options(useFancyQuotes = FALSE, width = 200)
 printed <- function(x, ...) paste(capture.output(print(x, ...)), collapse = "\n")
@@ -162,4 +164,5 @@ out$glmm$fe_mods_bfgs <- fit_el("BFGS", mods = ~ablat)
 out$glmm$fe_mods_nm <- fit_el("Nelder-Mead", mods = ~ablat)
 out$glmm$bad_optimizer <- fit_el("nope")
 
+out$meta <- fixture_meta()
 write_json(out, "src/tests/reference/phase12/audit4_robust.json", auto_unbox = TRUE, digits = NA, null = "null", na = "null")
