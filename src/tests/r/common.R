@@ -80,3 +80,9 @@ fixture_meta <- function(packages = fixture_packages) {
   if (length(skip) > 0L) meta$unpinned <- as.list(skip)
   meta
 }
+
+# fixture_meta() for a generator that writes without auto_unbox: every scalar unboxed, and `unpinned` a flat JSON array of scalars (jsonlite::unbox() refuses
+# a list, so unboxing every element stops the scheduled run, which sets METAFOPY_FIXTURES_UNPINNED).
+fixture_meta_unboxed <- function(packages = fixture_packages) {
+  lapply(fixture_meta(packages), function(value) if (is.list(value)) lapply(value, jsonlite::unbox) else jsonlite::unbox(value))
+}
